@@ -428,6 +428,46 @@
       ctx.fillStyle = '#4f86d6';
       ctx.fillRect(x + 2, y + 2, size - 4, 8);
       ctx.strokeStyle = '#0d254c';
+    } else if (theme === 'desert') {
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(x, y, size, 10);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(x + 2, y + 2, size - 4, 4);
+      ctx.strokeStyle = '#92400e';
+    } else if (theme === 'forest') {
+      ctx.fillStyle = '#5c3a21';
+      ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(x, y, size, 11);
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(x + 2, y + 2, size - 4, 4);
+      ctx.strokeStyle = '#3b2412';
+    } else if (theme === 'snow') {
+      ctx.fillStyle = '#60a5fa';
+      ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(x, y, size, 11);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(x + 2, y + 5, size - 4, 5);
+      ctx.strokeStyle = '#1d4ed8';
+    } else if (theme === 'night') {
+      ctx.fillStyle = '#312e81';
+      ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = '#6366f1';
+      ctx.fillRect(x, y, size, 10);
+      ctx.fillStyle = '#a5b4fc';
+      ctx.fillRect(x + 2, y + 2, size - 4, 4);
+      ctx.strokeStyle = '#1e1b4b';
+    } else if (theme === 'volcano') {
+      ctx.fillStyle = '#292524';
+      ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(x, y, size, 9);
+      ctx.fillStyle = '#fb923c';
+      ctx.fillRect(x + 2, y + 2, size - 4, 4);
+      ctx.strokeStyle = '#0c0a09';
     } else if (theme === 'sky') {
       ctx.fillStyle = '#f3e5f5';
       roundRect(ctx, x, y, size, size, 6);
