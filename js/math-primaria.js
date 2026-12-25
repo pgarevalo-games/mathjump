@@ -8,6 +8,7 @@
   'use strict';
 
   const {
+    tr, isEn,
     randInt, pick, clampTier, tierLabel, shuffle,
     gcd, lcm, simplifyFrac, fracToText, toSuperscript, primeFactorsString, isPrime,
     fmtNum, fracHTML, rawFracHTML, sqrtHTML, verticalCalcHTML,
@@ -51,8 +52,8 @@
     return {
       category: 'p1_sumaSinLlevadas',
       tier,
-      badge: `Sumas sin llevadas · ${tierLabel(tier)}`,
-      title: '¡Resuelve esta suma!',
+      badge: `${tr('Sumas sin llevadas', 'Addition without carrying')} · ${tierLabel(tier)}`,
+      title: tr('¡Resuelve esta suma!', 'Solve this addition!'),
       promptHTML: tier === 1
         ? `<div class="expr-box">${a} <span class="op-sym">+</span> ${b} = ?</div>`
         : verticalCalcHTML(a, b, '+'),
@@ -60,7 +61,10 @@
       options,
       correctIndex,
       correctText: String(ans),
-      explanation: `${a} + ${b} = ${ans} (sumamos unidades con unidades y decenas con decenas, sin llevar ninguna).`
+      explanation: tr(
+        `${a} + ${b} = ${ans} (sumamos unidades con unidades y decenas con decenas, sin llevar ninguna).`,
+        `${a} + ${b} = ${ans} (add ones with ones and tens with tens, with no carrying).`
+      )
     };
   }
 
@@ -123,14 +127,17 @@
     return {
       category: 'sumaLlevadas',
       tier,
-      badge: `Sumas con llevadas · ${tierLabel(tier)}`,
-      title: '¡Resuelve esta suma con llevada!',
+      badge: `${tr('Sumas con llevadas', 'Addition with carrying')} · ${tierLabel(tier)}`,
+      title: tr('¡Resuelve esta suma con llevada!', 'Solve this addition with carrying!'),
       promptHTML: verticalCalcHTML(a, b, '+'),
       promptText: `${a} + ${b}`,
       options,
       correctIndex,
       correctText: String(ans),
-      explanation: `Unidades: ${u1} + ${u2} = ${unitSum} (ponemos ${unitDigit} y nos llevamos 1). Decenas: ${d1}${d2 > 0 ? ' + ' + d2 : ''} + 1 = ${decSum} → ${ans}.`
+      explanation: tr(
+        `Unidades: ${u1} + ${u2} = ${unitSum} (ponemos ${unitDigit} y nos llevamos 1). Decenas: ${d1}${d2 > 0 ? ' + ' + d2 : ''} + 1 = ${decSum} → ${ans}.`,
+        `Ones: ${u1} + ${u2} = ${unitSum} (write ${unitDigit} and carry 1). Tens: ${d1}${d2 > 0 ? ' + ' + d2 : ''} + 1 = ${decSum} → ${ans}.`
+      )
     };
   }
 
@@ -180,14 +187,17 @@
     return {
       category: 'restaSinLlevadas',
       tier,
-      badge: `Restas sin llevadas · ${tierLabel(tier)}`,
-      title: '¡Resuelve esta resta!',
+      badge: `${tr('Restas sin llevadas', 'Subtraction without borrowing')} · ${tierLabel(tier)}`,
+      title: tr('¡Resuelve esta resta!', 'Solve this subtraction!'),
       promptHTML: verticalCalcHTML(a, b, '−'),
       promptText: `${a} - ${b}`,
       options,
       correctIndex,
       correctText: String(ans),
-      explanation: `Unidades: ${u1} − ${u2} = ${u1 - u2}. Decenas: ${d1}${d2 > 0 ? ' − ' + d2 : ''} = ${d1 - d2} → ${ans}.`
+      explanation: tr(
+        `Unidades: ${u1} − ${u2} = ${u1 - u2}. Decenas: ${d1}${d2 > 0 ? ' − ' + d2 : ''} = ${d1 - d2} → ${ans}.`,
+        `Ones: ${u1} − ${u2} = ${u1 - u2}. Tens: ${d1}${d2 > 0 ? ' − ' + d2 : ''} = ${d1 - d2} → ${ans}.`
+      )
     };
   }
 
@@ -207,14 +217,23 @@
       return {
         category: 'p1_numeracion',
         tier,
-        badge: `Numeración (0–99) · ${tierLabel(tier)}`,
-        title: '¿Qué número se forma?',
-        promptHTML: `<div class="expr-box"><span class="dec-val">${d} D</span> y <span class="uni-val">${u} U</span></div>`,
-        promptText: `${d} D y ${u} U`,
+        badge: `${tr('Numeración (0–99)', 'Place value (0–99)')} · ${tierLabel(tier)}`,
+        title: tr('¿Qué número se forma?', 'What number does this make?'),
+        promptHTML: tr(
+          `<div class="expr-box"><span class="dec-val">${d} D</span> y <span class="uni-val">${u} U</span></div>`,
+          `<div class="expr-box expr-sm"><span class="dec-val">${d} ${d === 1 ? 'ten' : 'tens'}</span> and <span class="uni-val">${u} ${u === 1 ? 'one' : 'ones'}</span></div>`
+        ),
+        promptText: tr(
+          `${d} D y ${u} U`,
+          `${d} ${d === 1 ? 'ten' : 'tens'} and ${u} ${u === 1 ? 'one' : 'ones'}`
+        ),
         options,
         correctIndex,
         correctText: String(ans),
-        explanation: `${d} decenas son ${d * 10} y ${u} unidades son ${u}: ${d * 10} + ${u} = ${ans}.`
+        explanation: tr(
+          `${d} decenas son ${d * 10} y ${u} unidades son ${u}: ${d * 10} + ${u} = ${ans}.`,
+          `${d} ${d === 1 ? 'ten' : 'tens'} is ${d * 10} and ${u} ${u === 1 ? 'one' : 'ones'} is ${u}: ${d * 10} + ${u} = ${ans}.`
+        )
       };
     }
 
@@ -229,14 +248,18 @@
       return {
         category: 'p1_numeracion',
         tier,
-        badge: `Numeración (0–99) · ${tierLabel(tier)}`,
-        title: askAfter ? '¿Qué número va DESPUÉS?' : '¿Qué número va ANTES?',
+        badge: `${tr('Numeración (0–99)', 'Place value (0–99)')} · ${tierLabel(tier)}`,
+        title: askAfter
+          ? tr('¿Qué número va DESPUÉS?', 'What number comes AFTER?')
+          : tr('¿Qué número va ANTES?', 'What number comes BEFORE?'),
         promptHTML: `<div class="expr-box">${askAfter ? `${n} → <span class="op-sym">?</span>` : `<span class="op-sym">?</span> → ${n}`}</div>`,
-        promptText: askAfter ? `Posterior a ${n}` : `Anterior a ${n}`,
+        promptText: askAfter ? tr(`Posterior a ${n}`, `After ${n}`) : tr(`Anterior a ${n}`, `Before ${n}`),
         options,
         correctIndex,
         correctText: String(ans),
-        explanation: askAfter ? `El número posterior a ${n} es ${n} + 1 = ${ans}.` : `El número anterior a ${n} es ${n} − 1 = ${ans}.`
+        explanation: askAfter
+          ? tr(`El número posterior a ${n} es ${n} + 1 = ${ans}.`, `The number after ${n} is ${n} + 1 = ${ans}.`)
+          : tr(`El número anterior a ${n} es ${n} − 1 = ${ans}.`, `The number before ${n} is ${n} − 1 = ${ans}.`)
       };
     }
 
@@ -251,14 +274,17 @@
     return {
       category: 'p1_numeracion',
       tier,
-      badge: `Series numéricas · ${tierLabel(tier)}`,
-      title: '¿Qué número sigue en la serie?',
+      badge: `${tr('Series numéricas', 'Number sequences')} · ${tierLabel(tier)}`,
+      title: tr('¿Qué número sigue en la serie?', 'What number comes next in the sequence?'),
       promptHTML: `<div class="expr-box expr-sm">${seq.join(', ')}, <span class="op-sym">?</span></div>`,
       promptText: `${seq.join(', ')}, ?`,
       options,
       correctIndex,
       correctText: String(ans),
-      explanation: `La serie suma +${step} cada vez: ${seq[3]} + ${step} = ${ans}.`
+      explanation: tr(
+        `La serie suma +${step} cada vez: ${seq[3]} + ${step} = ${ans}.`,
+        `The sequence adds +${step} each time: ${seq[3]} + ${step} = ${ans}.`
+      )
     };
   }
 
@@ -273,14 +299,17 @@
         return {
           category: 'p1_dobles',
           tier,
-          badge: `Cálculo mental · ${tierLabel(tier)}`,
-          title: '¿Cuánto falta para llegar a 10?',
+          badge: `${tr('Cálculo mental', 'Mental math')} · ${tierLabel(tier)}`,
+          title: tr('¿Cuánto falta para llegar a 10?', 'How many more to make 10?'),
           promptHTML: `<div class="expr-box">${a} <span class="op-sym">+</span> ? = 10</div>`,
           promptText: `${a} + ? = 10`,
           options,
           correctIndex,
           correctText: String(ans),
-          explanation: `10 − ${a} = ${ans}, porque ${a} + ${ans} = 10.`
+          explanation: tr(
+            `10 − ${a} = ${ans}, porque ${a} + ${ans} = 10.`,
+            `10 − ${a} = ${ans}, because ${a} + ${ans} = 10.`
+          )
         };
       } else {
         const a = randInt(15, 79);
@@ -292,14 +321,17 @@
         return {
           category: 'p1_dobles',
           tier,
-          badge: `Cálculo mental · ${tierLabel(tier)}`,
-          title: 'Calcula mentalmente:',
+          badge: `${tr('Cálculo mental', 'Mental math')} · ${tierLabel(tier)}`,
+          title: tr('Calcula mentalmente:', 'Solve in your head:'),
           promptHTML: `<div class="expr-box">${a} <span class="op-sym">${add ? '+' : '−'}</span> 10 = ?</div>`,
           promptText: `${a} ${add ? '+' : '-'} 10`,
           options,
           correctIndex,
           correctText: String(ans),
-          explanation: `${add ? 'Sumar' : 'Restar'} 10 solo cambia la decena en 1: ${a} ${add ? '+' : '−'} 10 = ${ans}.`
+          explanation: tr(
+            `${add ? 'Sumar' : 'Restar'} 10 solo cambia la decena en 1: ${a} ${add ? '+' : '−'} 10 = ${ans}.`,
+            `${add ? 'Adding' : 'Subtracting'} 10 only changes the tens digit by 1: ${a} ${add ? '+' : '−'} 10 = ${ans}.`
+          )
         };
       }
     }
@@ -315,14 +347,17 @@
     return {
       category: 'p1_dobles',
       tier,
-      badge: `Dobles · ${tierLabel(tier)}`,
-      title: '¿Cuál es el DOBLE de este número?',
-      promptHTML: `<div class="expr-box">Doble de ${n}</div>`,
-      promptText: `Doble de ${n}`,
+      badge: `${tr('Dobles', 'Doubles')} · ${tierLabel(tier)}`,
+      title: tr('¿Cuál es el DOBLE de este número?', 'What is DOUBLE this number?'),
+      promptHTML: `<div class="expr-box">${tr(`Doble de ${n}`, `Double of ${n}`)}</div>`,
+      promptText: tr(`Doble de ${n}`, `Double of ${n}`),
       options,
       correctIndex,
       correctText: String(ans),
-      explanation: `El doble de ${n} es ${n} + ${n} = ${ans}.`
+      explanation: tr(
+        `El doble de ${n} es ${n} + ${n} = ${ans}.`,
+        `Double ${n} is ${n} + ${n} = ${ans}.`
+      )
     };
   }
 
@@ -357,14 +392,17 @@
     return {
       category: 'p2_suma3cifras',
       tier,
-      badge: `Sumas hasta 3 cifras · ${tierLabel(tier)}`,
-      title: '¡Resuelve esta suma!',
+      badge: `${tr('Sumas hasta 3 cifras', 'Up to 3-digit addition')} · ${tierLabel(tier)}`,
+      title: tr('¡Resuelve esta suma!', 'Solve this addition!'),
       promptHTML: verticalCalcHTML(a, b, '+', tier === 1 ? 2 : 3),
       promptText: `${a} + ${b}`,
       options,
       correctIndex,
       correctText: String(ans),
-      explanation: `Sumando unidades, decenas y centenas con sus llevadas: ${a} + ${b} = ${ans}.`
+      explanation: tr(
+        `Sumando unidades, decenas y centenas con sus llevadas: ${a} + ${b} = ${ans}.`,
+        `Adding ones, tens, and hundreds with carrying: ${a} + ${b} = ${ans}.`
+      )
     };
   }
 
@@ -409,14 +447,17 @@
     return {
       category: 'p2_restaLlevadas',
       tier,
-      badge: `Restas con llevadas · ${tierLabel(tier)}`,
-      title: '¡Resuelve esta resta con llevada!',
+      badge: `${tr('Restas con llevadas', 'Subtraction with borrowing')} · ${tierLabel(tier)}`,
+      title: tr('¡Resuelve esta resta con llevada!', 'Solve this subtraction with borrowing!'),
       promptHTML: verticalCalcHTML(a, b, '−', tier >= 3 ? 3 : 2),
       promptText: `${a} - ${b}`,
       options,
       correctIndex,
       correctText: String(ans),
-      explanation: `Al llevar 1 decena a las unidades (y centenas si hace falta): ${a} − ${b} = ${ans}.`
+      explanation: tr(
+        `Al llevar 1 decena a las unidades (y centenas si hace falta): ${a} − ${b} = ${ans}.`,
+        `Borrowing 1 ten for the ones (and hundreds if needed): ${a} − ${b} = ${ans}.`
+      )
     };
   }
 
@@ -440,14 +481,17 @@
     return {
       category: 'p2_tablasBasicas',
       tier,
-      badge: `Tablas (2,3,4,5,10) · ${tierLabel(tier)}`,
-      title: '¡Calcula esta multiplicación!',
+      badge: `${tr('Tablas (2,3,4,5,10)', 'Times tables (2,3,4,5,10)')} · ${tierLabel(tier)}`,
+      title: tr('¡Calcula esta multiplicación!', 'Solve this multiplication!'),
       promptHTML: `<div class="expr-box">${t} <span class="op-sym">×</span> ${k} = ?</div>`,
       promptText: `${t} × ${k}`,
       options,
       correctIndex,
       correctText: String(ans),
-      explanation: `En la tabla del ${t}: ${t} × ${k} = ${ans}.`
+      explanation: tr(
+        `En la tabla del ${t}: ${t} × ${k} = ${ans}.`,
+        `From the ${t} times table: ${t} × ${k} = ${ans}.`
+      )
     };
   }
 
@@ -470,14 +514,20 @@
       return {
         category: 'p2_centenas',
         tier,
-        badge: `Centenas y valor · ${tierLabel(tier)}`,
-        title: `¿Cuántas unidades vale la cifra ${digit} en ${n}?`,
-        promptHTML: `<div class="expr-box">Número <span class="op-sym">${n}</span> → cifra ${digit}</div>`,
-        promptText: `Valor del ${digit} en ${n}`,
+        badge: `${tr('Centenas y valor', 'Hundreds & place value')} · ${tierLabel(tier)}`,
+        title: tr(
+          `¿Cuántas unidades vale la cifra ${digit} en ${n}?`,
+          `What is the place value of the digit ${digit} in ${n}?`
+        ),
+        promptHTML: `<div class="expr-box">${tr('Número', 'Number')} <span class="op-sym">${n}</span> → ${tr('cifra', 'digit')} ${digit}</div>`,
+        promptText: tr(`Valor del ${digit} en ${n}`, `Value of ${digit} in ${n}`),
         options,
         correctIndex,
         correctText: String(ans),
-        explanation: `En ${n}, el ${digit} está en las ${askPos === 'c' ? 'centenas' : 'decenas'}, así que vale ${ans} unidades.`
+        explanation: tr(
+          `En ${n}, el ${digit} está en las ${askPos === 'c' ? 'centenas' : 'decenas'}, así que vale ${ans} unidades.`,
+          `In ${n}, the digit ${digit} is in the ${askPos === 'c' ? 'hundreds' : 'tens'} place, so its value is ${ans}.`
+        )
       };
     }
 
@@ -495,10 +545,16 @@
     return {
       category: 'p2_centenas',
       tier,
-      badge: `Centenas (0–999) · ${tierLabel(tier)}`,
-      title: '¿Qué número se forma?',
-      promptHTML: `<div class="expr-box expr-sm"><span class="cen-val">${c} C</span> + <span class="dec-val">${d} D</span> + <span class="uni-val">${u} U</span></div>`,
-      promptText: `${c} C + ${d} D + ${u} U`,
+      badge: `${tr('Centenas (0–999)', 'Hundreds (0–999)')} · ${tierLabel(tier)}`,
+      title: tr('¿Qué número se forma?', 'What number does this make?'),
+      promptHTML: tr(
+        `<div class="expr-box expr-sm"><span class="cen-val">${c} C</span> + <span class="dec-val">${d} D</span> + <span class="uni-val">${u} U</span></div>`,
+        `<div class="expr-box expr-xs"><span class="cen-val">${c} ${c === 1 ? 'hundred' : 'hundreds'}</span> + <span class="dec-val">${d} ${d === 1 ? 'ten' : 'tens'}</span> + <span class="uni-val">${u} ${u === 1 ? 'one' : 'ones'}</span></div>`
+      ),
+      promptText: tr(
+        `${c} C + ${d} D + ${u} U`,
+        `${c} ${c === 1 ? 'hundred' : 'hundreds'} + ${d} ${d === 1 ? 'ten' : 'tens'} + ${u} ${u === 1 ? 'one' : 'ones'}`
+      ),
       options,
       correctIndex,
       correctText: String(ans),
@@ -520,14 +576,17 @@
       return {
         category: 'p2_dobleMitad',
         tier,
-        badge: `Doble y mitad · ${tierLabel(tier)}`,
-        title: 'Calcula la MITAD:',
-        promptHTML: `<div class="expr-box">Mitad de ${n}</div>`,
-        promptText: `Mitad de ${n}`,
+        badge: `${tr('Doble y mitad', 'Double & half')} · ${tierLabel(tier)}`,
+        title: tr('Calcula la MITAD:', 'Find HALF:'),
+        promptHTML: `<div class="expr-box">${tr(`Mitad de ${n}`, `Half of ${n}`)}</div>`,
+        promptText: tr(`Mitad de ${n}`, `Half of ${n}`),
         options,
         correctIndex,
         correctText: String(ans),
-        explanation: `La mitad de ${n} es ${n} : 2 = ${ans} (porque ${ans} + ${ans} = ${n}).`
+        explanation: tr(
+          `La mitad de ${n} es ${n} : 2 = ${ans} (porque ${ans} + ${ans} = ${n}).`,
+          `Half of ${n} is ${n} ÷ 2 = ${ans} (because ${ans} + ${ans} = ${n}).`
+        )
       };
     }
 
@@ -541,14 +600,17 @@
     return {
       category: 'p2_dobleMitad',
       tier,
-      badge: `Doble y mitad · ${tierLabel(tier)}`,
-      title: 'Calcula el DOBLE:',
-      promptHTML: `<div class="expr-box">Doble de ${n}</div>`,
-      promptText: `Doble de ${n}`,
+      badge: `${tr('Doble y mitad', 'Double & half')} · ${tierLabel(tier)}`,
+      title: tr('Calcula el DOBLE:', 'Find DOUBLE:'),
+      promptHTML: `<div class="expr-box">${tr(`Doble de ${n}`, `Double of ${n}`)}</div>`,
+      promptText: tr(`Doble de ${n}`, `Double of ${n}`),
       options,
       correctIndex,
       correctText: String(ans),
-      explanation: `El doble de ${n} es ${n} × 2 = ${ans}.`
+      explanation: tr(
+        `El doble de ${n} es ${n} × 2 = ${ans}.`,
+        `Double ${n} is ${n} × 2 = ${ans}.`
+      )
     };
   }
 
@@ -575,8 +637,8 @@
     return {
       category: 'p3_sumasRestas',
       tier,
-      badge: `Sumas y restas · ${tierLabel(tier)}`,
-      title: isAdd ? '¡Resuelve esta suma!' : '¡Resuelve esta resta!',
+      badge: `${tr('Sumas y restas', 'Addition & subtraction')} · ${tierLabel(tier)}`,
+      title: isAdd ? tr('¡Resuelve esta suma!', 'Solve this addition!') : tr('¡Resuelve esta resta!', 'Solve this subtraction!'),
       promptHTML: verticalCalcHTML(a, b, isAdd ? '+' : '−', tier >= 3 ? 4 : 3),
       promptText: `${a} ${isAdd ? '+' : '-'} ${b}`,
       options,
@@ -616,8 +678,8 @@
     return {
       category: 'p3_tablas',
       tier,
-      badge: `Multiplicación · ${tierLabel(tier)}`,
-      title: 'Calcula el producto:',
+      badge: `${tr('Multiplicación', 'Multiplication')} · ${tierLabel(tier)}`,
+      title: tr('Calcula el producto:', 'Find the product:'),
       promptHTML: `<div class="expr-box">${a} <span class="op-sym">×</span> ${b} = ?</div>`,
       promptText: `${a} × ${b}`,
       options,
@@ -651,14 +713,17 @@
     return {
       category: 'p3_divisionExacta',
       tier,
-      badge: `Divisiones exactas · ${tierLabel(tier)}`,
-      title: 'Calcula el cociente exacto:',
-      promptHTML: `<div class="expr-box">${dividend} <span class="op-sym">:</span> ${d} = ?</div>`,
-      promptText: `${dividend} : ${d}`,
+      badge: `${tr('Divisiones exactas', 'Exact division')} · ${tierLabel(tier)}`,
+      title: tr('Calcula el cociente exacto:', 'Find the exact quotient:'),
+      promptHTML: `<div class="expr-box">${dividend} <span class="op-sym">${tr(':', '÷')}</span> ${d} = ?</div>`,
+      promptText: `${dividend} ${tr(':', '÷')} ${d}`,
       options,
       correctIndex,
       correctText: String(q),
-      explanation: `${dividend} : ${d} = ${q}, porque ${d} × ${q} = ${dividend}.`
+      explanation: tr(
+        `${dividend} : ${d} = ${q}, porque ${d} × ${q} = ${dividend}.`,
+        `${dividend} ÷ ${d} = ${q}, because ${d} × ${q} = ${dividend}.`
+      )
     };
   }
 
@@ -671,20 +736,20 @@
       const ranges = { 1: [3, 10], 2: [11, 22], 3: [23, 45], 4: [46, 95], 5: [96, 180], 6: [185, 320] };
       n = randInt(...ranges[tier]);
       ans = n * 3;
-      label = `Triple de ${n}`;
-      expl = `El triple de ${n} es ${n} × 3 = ${ans}.`;
+      label = tr(`Triple de ${n}`, `Triple of ${n}`);
+      expl = tr(`El triple de ${n} es ${n} × 3 = ${ans}.`, `Triple ${n} is ${n} × 3 = ${ans}.`);
     } else if (kind === 'doble') {
       const ranges = { 1: [12, 25], 2: [26, 55], 3: [56, 110], 4: [115, 240], 5: [245, 420], 6: [425, 850] };
       n = randInt(...ranges[tier]);
       ans = n * 2;
-      label = `Doble de ${n}`;
-      expl = `El doble de ${n} es ${n} × 2 = ${ans}.`;
+      label = tr(`Doble de ${n}`, `Double of ${n}`);
+      expl = tr(`El doble de ${n} es ${n} × 2 = ${ans}.`, `Double ${n} is ${n} × 2 = ${ans}.`);
     } else {
       const ranges = { 1: [10, 24], 2: [25, 55], 3: [56, 110], 4: [115, 220], 5: [225, 420], 6: [425, 840] };
       ans = randInt(...ranges[tier]);
       n = ans * 2;
-      label = `Mitad de ${n}`;
-      expl = `La mitad de ${n} es ${n} : 2 = ${ans}.`;
+      label = tr(`Mitad de ${n}`, `Half of ${n}`);
+      expl = tr(`La mitad de ${n} es ${n} : 2 = ${ans}.`, `Half of ${n} is ${n} ÷ 2 = ${ans}.`);
     }
 
     const { options, correctIndex } = buildNumericOptions(ans, [
@@ -694,8 +759,8 @@
     return {
       category: 'p3_dobleTriple',
       tier,
-      badge: `Doble, triple y mitad · ${tierLabel(tier)}`,
-      title: 'Calcula:',
+      badge: `${tr('Doble, triple y mitad', 'Double, triple & half')} · ${tierLabel(tier)}`,
+      title: tr('Calcula:', 'Calculate:'),
       promptHTML: `<div class="expr-box">${label}</div>`,
       promptText: label,
       options,
@@ -716,7 +781,7 @@
         const cm = tier === 1 ? 0 : randInt(1, 9) * 5;
         ans = m * 100 + cm;
         unit = 'cm';
-        prompt = cm === 0 ? `${m} m = ? cm` : `${m} m y ${cm} cm = ? cm`;
+        prompt = cm === 0 ? `${m} m = ? cm` : tr(`${m} m y ${cm} cm = ? cm`, `${m} m and ${cm} cm = ? cm`);
         expl = `1 m = 100 cm → ${m} × 100${cm ? ` + ${cm}` : ''} = ${ans} cm.`;
         cands = [m * 10 + cm, m * 1000 + cm, ans + 10, ans + 100];
       } else {
@@ -724,7 +789,7 @@
         const extra = tier === 3 ? 0 : pick([250, 500, 750]);
         ans = km * 1000 + extra;
         unit = 'm';
-        prompt = extra === 0 ? `${km} km = ? m` : `${km} km y ${extra} m = ? m`;
+        prompt = extra === 0 ? `${km} km = ? m` : tr(`${km} km y ${extra} m = ? m`, `${km} km and ${extra} m = ? m`);
         expl = `1 km = 1000 m → ${km} × 1000${extra ? ` + ${extra}` : ''} = ${ans} m.`;
         cands = [km * 100 + extra, ans + 100, ans + 500, ans - 100];
       }
@@ -733,7 +798,7 @@
       const g = tier <= 2 ? 0 : pick([250, 500, 750]);
       ans = kg * 1000 + g;
       unit = 'g';
-      prompt = g === 0 ? `${kg} kg = ? g` : `${kg} kg y ${g} g = ? g`;
+      prompt = g === 0 ? `${kg} kg = ? g` : tr(`${kg} kg y ${g} g = ? g`, `${kg} kg and ${g} g = ? g`);
       expl = `1 kg = 1000 g → ${kg} × 1000${g ? ` + ${g}` : ''} = ${ans} g.`;
       cands = [kg * 100 + g, ans + 500, ans + 100, Math.max(100, ans - 500)];
     } else if (kind === 'cap') {
@@ -741,7 +806,7 @@
       const extra = tier <= 2 ? 0 : pick([250, 500]);
       ans = l * 1000 + extra;
       unit = 'mL';
-      prompt = extra === 0 ? `${l} L = ? mL` : `${l} L y ${extra} mL = ? mL`;
+      prompt = extra === 0 ? `${l} L = ? mL` : tr(`${l} L y ${extra} mL = ? mL`, `${l} L and ${extra} mL = ? mL`);
       expl = `1 L = 1000 mL → ${l} × 1000${extra ? ` + ${extra}` : ''} = ${ans} mL.`;
       cands = [l * 100 + extra, ans + 500, ans + 100, Math.max(100, ans - 250)];
     } else {
@@ -749,8 +814,13 @@
       const mins = tier === 1 ? 0 : pick([15, 20, 30, 45]);
       ans = h * 60 + mins;
       unit = 'min';
-      prompt = mins === 0 ? `${h} horas = ? min` : `${h} h y ${mins} min = ? min`;
-      expl = `1 hora = 60 min → ${h} × 60${mins ? ` + ${mins}` : ''} = ${ans} min.`;
+      prompt = mins === 0
+        ? tr(`${h} horas = ? min`, `${h} ${h === 1 ? 'hour' : 'hours'} = ? min`)
+        : tr(`${h} h y ${mins} min = ? min`, `${h} h and ${mins} min = ? min`);
+      expl = tr(
+        `1 hora = 60 min → ${h} × 60${mins ? ` + ${mins}` : ''} = ${ans} min.`,
+        `1 hour = 60 min → ${h} × 60${mins ? ` + ${mins}` : ''} = ${ans} min.`
+      );
       cands = [h * 100 + mins, ans + 15, ans + 30, ans - 10];
     }
 
@@ -764,8 +834,8 @@
     return {
       category: 'p3_medidas',
       tier,
-      badge: `Medidas y tiempo · ${tierLabel(tier)}`,
-      title: 'Convierte la unidad de medida:',
+      badge: `${tr('Medidas y tiempo', 'Units & time')} · ${tierLabel(tier)}`,
+      title: tr('Convierte la unidad de medida:', 'Convert the unit of measurement:'),
       promptHTML: `<div class="expr-box expr-sm">${prompt}</div>`,
       promptText: prompt,
       options,
@@ -809,8 +879,8 @@
     return {
       category: 'p4_multiplicacion',
       tier,
-      badge: `Multiplicación · ${tierLabel(tier)}`,
-      title: 'Resuelve la multiplicación:',
+      badge: `${tr('Multiplicación', 'Multiplication')} · ${tierLabel(tier)}`,
+      title: tr('Resuelve la multiplicación:', 'Solve the multiplication:'),
       promptHTML: `<div class="expr-box">${a} <span class="op-sym">×</span> ${b} = ?</div>`,
       promptText: `${a} × ${b}`,
       options,
@@ -830,14 +900,17 @@
       return {
         category: 'p4_division',
         tier,
-        badge: `División · ${tierLabel(tier)}`,
-        title: 'Calcula el cociente:',
-        promptHTML: `<div class="expr-box">${D} <span class="op-sym">:</span> ${d} = ?</div>`,
-        promptText: `${D} : ${d}`,
+        badge: `${tr('División', 'Division')} · ${tierLabel(tier)}`,
+        title: tr('Calcula el cociente:', 'Find the quotient:'),
+        promptHTML: `<div class="expr-box">${D} <span class="op-sym">${tr(':', '÷')}</span> ${d} = ?</div>`,
+        promptText: `${D} ${tr(':', '÷')} ${d}`,
         options,
         correctIndex,
         correctText: String(q),
-        explanation: `${D} : ${d} = ${q} (división exacta, resto 0).`
+        explanation: tr(
+          `${D} : ${d} = ${q} (división exacta, resto 0).`,
+          `${D} ÷ ${d} = ${q} (exact division, remainder 0).`
+        )
       };
     }
 
@@ -850,14 +923,17 @@
       return {
         category: 'p4_division',
         tier,
-        badge: `Resto de división · ${tierLabel(tier)}`,
-        title: '¿Cuál es el RESTO de esta división?',
-        promptHTML: `<div class="expr-box">${D} <span class="op-sym">:</span> ${d}</div>`,
-        promptText: `Resto de ${D} : ${d}`,
+        badge: `${tr('Resto de división', 'Division remainder')} · ${tierLabel(tier)}`,
+        title: tr('¿Cuál es el RESTO de esta división?', 'What is the REMAINDER of this division?'),
+        promptHTML: `<div class="expr-box">${D} <span class="op-sym">${tr(':', '÷')}</span> ${d}</div>`,
+        promptText: tr(`Resto de ${D} : ${d}`, `Remainder of ${D} ÷ ${d}`),
         options,
         correctIndex,
         correctText: String(r),
-        explanation: `${d} × ${q} = ${d * q}; faltan ${D} − ${d * q} = ${r} → cociente ${q}, resto ${r}.`
+        explanation: tr(
+          `${d} × ${q} = ${d * q}; faltan ${D} − ${d * q} = ${r} → cociente ${q}, resto ${r}.`,
+          `${d} × ${q} = ${d * q}; left over: ${D} − ${d * q} = ${r} → quotient ${q}, remainder ${r}.`
+        )
       };
     }
 
@@ -873,10 +949,10 @@
       return {
         category: 'p4_division',
         tier,
-        badge: `Prueba de la división · ${tierLabel(tier)}`,
-        title: 'Halla el DIVIDENDO (D = d × c + r):',
-        promptHTML: `<div class="expr-box expr-sm">d = ${d}, c = ${q}, r = ${r}</div>`,
-        promptText: `Dividendo con d=${d}, c=${q}, r=${r}`,
+        badge: `${tr('Prueba de la división', 'Division check')} · ${tierLabel(tier)}`,
+        title: tr('Halla el DIVIDENDO (D = d × c + r):', 'Find the DIVIDEND (D = d × q + r):'),
+        promptHTML: `<div class="expr-box expr-sm">d = ${d}, ${tr('c', 'q')} = ${q}, r = ${r}</div>`,
+        promptText: tr(`Dividendo con d=${d}, c=${q}, r=${r}`, `Dividend with d=${d}, q=${q}, r=${r}`),
         options,
         correctIndex,
         correctText: String(D),
@@ -888,25 +964,29 @@
     const q = randInt(tier === 3 ? 6 : 12, tier === 3 ? 14 : 24);
     const r = randInt(1, d - 1);
     const D = d * q + r;
-    const correct = `c = ${q}, r = ${r}`;
+    const qLbl = tr('c', 'q');
+    const correct = `${qLbl} = ${q}, r = ${r}`;
     const { options, correctIndex } = buildChoiceOptions(correct, [
-      `c = ${q + 1}, r = ${r}`,
-      `c = ${q}, r = ${(r % (d - 1)) + 1 === r ? 0 : (r % (d - 1)) + 1}`,
-      `c = ${Math.max(1, q - 1)}, r = ${r + 1}`,
-      `c = ${q}, r = ${r + 2}`
+      `${qLbl} = ${q + 1}, r = ${r}`,
+      `${qLbl} = ${q}, r = ${(r % (d - 1)) + 1 === r ? 0 : (r % (d - 1)) + 1}`,
+      `${qLbl} = ${Math.max(1, q - 1)}, r = ${r + 1}`,
+      `${qLbl} = ${q}, r = ${r + 2}`
     ]);
 
     return {
       category: 'p4_division',
       tier,
-      badge: `Cociente y resto · ${tierLabel(tier)}`,
-      title: 'Halla el cociente (c) y el resto (r):',
-      promptHTML: `<div class="expr-box">${D} <span class="op-sym">:</span> ${d}</div>`,
-      promptText: `${D} : ${d}`,
+      badge: `${tr('Cociente y resto', 'Quotient & remainder')} · ${tierLabel(tier)}`,
+      title: tr('Halla el cociente (c) y el resto (r):', 'Find the quotient (q) and remainder (r):'),
+      promptHTML: `<div class="expr-box">${D} <span class="op-sym">${tr(':', '÷')}</span> ${d}</div>`,
+      promptText: `${D} ${tr(':', '÷')} ${d}`,
       options,
       correctIndex,
       correctText: correct,
-      explanation: `${d} × ${q} = ${d * q} y sobran ${D} − ${d * q} = ${r} → ${correct}.`
+      explanation: tr(
+        `${d} × ${q} = ${d * q} y sobran ${D} − ${d * q} = ${r} → ${correct}.`,
+        `${d} × ${q} = ${d * q} with ${D} − ${d * q} = ${r} left over → ${correct}.`
+      )
     };
   }
 
@@ -934,16 +1014,22 @@
       return {
         category: 'p4_fraccionesBasicas',
         tier,
-        badge: `Comparar fracciones · ${tierLabel(tier)}`,
-        title: '¿Cuál de estas fracciones es la MAYOR?',
-        promptHTML: `<div class="expr-box expr-sm">Elige la fracción más grande</div>`,
-        promptText: 'Mayor fracción',
+        badge: `${tr('Comparar fracciones', 'Comparing fractions')} · ${tierLabel(tier)}`,
+        title: tr('¿Cuál de estas fracciones es la MAYOR?', 'Which of these fractions is the LARGEST?'),
+        promptHTML: `<div class="expr-box expr-sm">${tr('Elige la fracción más grande', 'Choose the largest fraction')}</div>`,
+        promptText: tr('Mayor fracción', 'Largest fraction'),
         options,
         correctIndex,
         correctText: `${best.n}/${best.d}`,
         explanation: sameDen
-          ? `Con igual denominador (${best.d}), es mayor la de mayor numerador: ${best.n}/${best.d}.`
-          : `Con igual numerador (${best.n}), es mayor la de menor denominador: ${best.n}/${best.d}.`
+          ? tr(
+              `Con igual denominador (${best.d}), es mayor la de mayor numerador: ${best.n}/${best.d}.`,
+              `With the same denominator (${best.d}), the larger numerator makes the larger fraction: ${best.n}/${best.d}.`
+            )
+          : tr(
+              `Con igual numerador (${best.n}), es mayor la de menor denominador: ${best.n}/${best.d}.`,
+              `With the same numerator (${best.n}), the smaller denominator makes the larger fraction: ${best.n}/${best.d}.`
+            )
       };
     }
 
@@ -970,14 +1056,17 @@
     return {
       category: 'p4_fraccionesBasicas',
       tier,
-      badge: `Fracciones básicas · ${tierLabel(tier)}`,
-      title: 'Calcula con el mismo denominador:',
+      badge: `${tr('Fracciones básicas', 'Basic fractions')} · ${tierLabel(tier)}`,
+      title: tr('Calcula con el mismo denominador:', 'Calculate with the same denominator:'),
       promptHTML: `<div class="expr-box frac-expr">${rawFracHTML(a, den)} <span class="op-sym">${isAdd ? '+' : '−'}</span> ${rawFracHTML(b, den)}</div>`,
       promptText: `${a}/${den} ${isAdd ? '+' : '-'} ${b}/${den}`,
       options,
       correctIndex,
       correctText: `${resN}/${den}`,
-      explanation: `Dejamos el mismo denominador (${den}) y ${isAdd ? 'sumamos' : 'restamos'} numeradores: (${a} ${isAdd ? '+' : '−'} ${b})/${den} = ${resN}/${den}.`
+      explanation: tr(
+        `Dejamos el mismo denominador (${den}) y ${isAdd ? 'sumamos' : 'restamos'} numeradores: (${a} ${isAdd ? '+' : '−'} ${b})/${den} = ${resN}/${den}.`,
+        `Keep the same denominator (${den}) and ${isAdd ? 'add' : 'subtract'} the numerators: (${a} ${isAdd ? '+' : '−'} ${b})/${den} = ${resN}/${den}.`
+      )
     };
   }
 
@@ -1008,14 +1097,17 @@
     return {
       category: 'p4_decimalesBasicos',
       tier,
-      badge: `Decimales · ${tierLabel(tier)}`,
-      title: 'Calcula con números decimales:',
+      badge: `${tr('Decimales', 'Decimals')} · ${tierLabel(tier)}`,
+      title: tr('Calcula con números decimales:', 'Calculate with decimals:'),
       promptHTML: `<div class="expr-box">${fmtNum(a, decimals)} <span class="op-sym">${isAdd ? '+' : '−'}</span> ${fmtNum(b, decimals)}</div>`,
       promptText: `${fmtNum(a, decimals)} ${isAdd ? '+' : '-'} ${fmtNum(b, decimals)}`,
       options,
       correctIndex,
       correctText,
-      explanation: `Alineando las comas decimales: ${fmtNum(a, decimals)} ${isAdd ? '+' : '−'} ${fmtNum(b, decimals)} = ${correctText}.`
+      explanation: tr(
+        `Alineando las comas decimales: ${fmtNum(a, decimals)} ${isAdd ? '+' : '−'} ${fmtNum(b, decimals)} = ${correctText}.`,
+        `Lining up the decimal points: ${fmtNum(a, decimals)} ${isAdd ? '+' : '−'} ${fmtNum(b, decimals)} = ${correctText}.`
+      )
     };
   }
 
@@ -1033,14 +1125,17 @@
       return {
         category: 'p4_geometria',
         tier,
-        badge: `Geometría · ${tierLabel(tier)}`,
-        title: 'Calcula el perímetro del cuadrado:',
-        promptHTML: `<div class="expr-box expr-sm">Cuadrado de lado ${side} cm</div>`,
-        promptText: `Perímetro cuadrado lado ${side} cm`,
+        badge: `${tr('Geometría', 'Geometry')} · ${tierLabel(tier)}`,
+        title: tr('Calcula el perímetro del cuadrado:', 'Find the perimeter of the square:'),
+        promptHTML: `<div class="expr-box expr-sm">${tr(`Cuadrado de lado ${side} cm`, `Square with side ${side} cm`)}</div>`,
+        promptText: tr(`Perímetro cuadrado lado ${side} cm`, `Perimeter of square, side ${side} cm`),
         options: opts,
         correctIndex,
         correctText: `${ans} cm`,
-        explanation: `Un cuadrado tiene 4 lados iguales: P = 4 × ${side} = ${ans} cm.`
+        explanation: tr(
+          `Un cuadrado tiene 4 lados iguales: P = 4 × ${side} = ${ans} cm.`,
+          `A square has 4 equal sides: P = 4 × ${side} = ${ans} cm.`
+        )
       };
     }
 
@@ -1055,51 +1150,58 @@
       return {
         category: 'p4_geometria',
         tier,
-        badge: `Geometría · ${tierLabel(tier)}`,
-        title: 'Calcula el perímetro del rectángulo:',
-        promptHTML: `<div class="expr-box expr-sm">Base ${b} cm · Altura ${h} cm</div>`,
-        promptText: `Perímetro rectángulo ${b}×${h} cm`,
+        badge: `${tr('Geometría', 'Geometry')} · ${tierLabel(tier)}`,
+        title: tr('Calcula el perímetro del rectángulo:', 'Find the perimeter of the rectangle:'),
+        promptHTML: `<div class="expr-box expr-sm">${tr(`Base ${b} cm · Altura ${h} cm`, `Base ${b} cm · Height ${h} cm`)}</div>`,
+        promptText: tr(`Perímetro rectángulo ${b}×${h} cm`, `Perimeter of rectangle ${b}×${h} cm`),
         options: opts,
         correctIndex,
         correctText: `${ans} cm`,
-        explanation: `El perímetro suma los 4 lados: P = 2 × (${b} + ${h}) = ${ans} cm.`
+        explanation: tr(
+          `El perímetro suma los 4 lados: P = 2 × (${b} + ${h}) = ${ans} cm.`,
+          `The perimeter adds all 4 sides: P = 2 × (${b} + ${h}) = ${ans} cm.`
+        )
       };
     }
 
     if (mode === 'angle') {
       const pool = [
-        { deg: randInt(20, 80), type: 'Agudo', desc: 'mide menos de 90°' },
-        { deg: 90, type: 'Recto', desc: 'mide exactamente 90°' },
-        { deg: randInt(100, 165), type: 'Obtuso', desc: 'mide entre 90° y 180°' },
-        { deg: 180, type: 'Llano', desc: 'mide exactamente 180°' }
+        { deg: randInt(20, 80), type: tr('Agudo', 'Acute'), desc: tr('mide menos de 90°', 'it measures less than 90°') },
+        { deg: 90, type: tr('Recto', 'Right'), desc: tr('mide exactamente 90°', 'it measures exactly 90°') },
+        { deg: randInt(100, 165), type: tr('Obtuso', 'Obtuse'), desc: tr('mide entre 90° y 180°', 'it measures between 90° and 180°') },
+        { deg: 180, type: tr('Llano', 'Straight'), desc: tr('mide exactamente 180°', 'it measures exactly 180°') }
       ];
       const item = pick(pool);
-      const allTypes = ['Agudo', 'Recto', 'Obtuso', 'Llano'];
+      const allTypes = isEn() ? ['Acute', 'Right', 'Obtuse', 'Straight'] : ['Agudo', 'Recto', 'Obtuso', 'Llano'];
       const { options, correctIndex } = buildChoiceOptions(
         item.type,
         allTypes.filter(t => t !== item.type)
       );
+      const enArt = item.type === 'Acute' || item.type === 'Obtuse' ? 'an' : 'a';
       return {
         category: 'p4_geometria',
         tier,
-        badge: `Ángulos · ${tierLabel(tier)}`,
-        title: '¿Qué tipo de ángulo es?',
-        promptHTML: `<div class="expr-box">Ángulo de ${item.deg}°</div>`,
-        promptText: `Ángulo de ${item.deg}°`,
+        badge: `${tr('Ángulos', 'Angles')} · ${tierLabel(tier)}`,
+        title: tr('¿Qué tipo de ángulo es?', 'What type of angle is this?'),
+        promptHTML: `<div class="expr-box">${tr(`Ángulo de ${item.deg}°`, `${item.deg}° angle`)}</div>`,
+        promptText: tr(`Ángulo de ${item.deg}°`, `${item.deg}° angle`),
         options,
         correctIndex,
         correctText: item.type,
-        explanation: `Un ángulo de ${item.deg}° es ${item.type.toLowerCase()} porque ${item.desc}.`
+        explanation: tr(
+          `Un ángulo de ${item.deg}° es ${item.type.toLowerCase()} porque ${item.desc}.`,
+          `An angle of ${item.deg}° is ${enArt} ${item.type.toLowerCase()} angle because ${item.desc}.`
+        )
       };
     }
 
     const polys = [
-      { name: 'Triángulo', sides: 3 },
-      { name: 'Cuadrilátero', sides: 4 },
-      { name: 'Pentágono', sides: 5 },
-      { name: 'Hexágono', sides: 6 },
-      { name: 'Heptágono', sides: 7 },
-      { name: 'Octógono', sides: 8 }
+      { name: tr('Triángulo', 'Triangle'), sides: 3 },
+      { name: tr('Cuadrilátero', 'Quadrilateral'), sides: 4 },
+      { name: tr('Pentágono', 'Pentagon'), sides: 5 },
+      { name: tr('Hexágono', 'Hexagon'), sides: 6 },
+      { name: tr('Heptágono', 'Heptagon'), sides: 7 },
+      { name: tr('Octógono', 'Octagon'), sides: 8 }
     ];
     const p = pick(polys);
     const side = randInt(3, tier <= 2 ? 8 : 14);
@@ -1111,14 +1213,20 @@
     return {
       category: 'p4_geometria',
       tier,
-      badge: `Polígonos · ${tierLabel(tier)}`,
-      title: `Perímetro de un ${p.name.toLowerCase()} regular:`,
-      promptHTML: `<div class="expr-box expr-sm">${p.name} regular · lado ${side} cm</div>`,
-      promptText: `Perímetro ${p.name} lado ${side} cm`,
+      badge: `${tr('Polígonos', 'Polygons')} · ${tierLabel(tier)}`,
+      title: tr(
+        `Perímetro de un ${p.name.toLowerCase()} regular:`,
+        `Perimeter of a regular ${p.name.toLowerCase()}:`
+      ),
+      promptHTML: `<div class="expr-box expr-sm">${tr(`${p.name} regular · lado ${side} cm`, `Regular ${p.name.toLowerCase()} · side ${side} cm`)}</div>`,
+      promptText: tr(`Perímetro ${p.name} lado ${side} cm`, `Perimeter of ${p.name.toLowerCase()}, side ${side} cm`),
       options: opts,
       correctIndex,
       correctText: `${ans} cm`,
-      explanation: `Un ${p.name.toLowerCase()} tiene ${p.sides} lados iguales: ${p.sides} × ${side} = ${ans} cm.`
+      explanation: tr(
+        `Un ${p.name.toLowerCase()} tiene ${p.sides} lados iguales: ${p.sides} × ${side} = ${ans} cm.`,
+        `A regular ${p.name.toLowerCase()} has ${p.sides} equal sides: ${p.sides} × ${side} = ${ans} cm.`
+      )
     };
   }
 
@@ -1130,6 +1238,7 @@
     const tier = clampTier(rawTier);
     let expr, ans, wrongOrder, expl;
 
+    const divSym = tr(':', '÷');
     if (tier === 1) {
       const a = randInt(3, 12);
       const b = randInt(2, 7);
@@ -1137,7 +1246,10 @@
       expr = `${a} + ${b} × ${c}`;
       ans = a + b * c;
       wrongOrder = (a + b) * c;
-      expl = `Primero la multiplicación: ${b} × ${c} = ${b * c}. Luego ${a} + ${b * c} = ${ans}.`;
+      expl = tr(
+        `Primero la multiplicación: ${b} × ${c} = ${b * c}. Luego ${a} + ${b * c} = ${ans}.`,
+        `Multiplication first: ${b} × ${c} = ${b * c}. Then ${a} + ${b * c} = ${ans}.`
+      );
     } else if (tier === 2) {
       const a = randInt(3, 10);
       const b = randInt(2, 8);
@@ -1145,17 +1257,23 @@
       expr = `(${a} + ${b}) × ${c}`;
       ans = (a + b) * c;
       wrongOrder = a + b * c;
-      expl = `Primero el paréntesis: ${a} + ${b} = ${a + b}. Luego ${a + b} × ${c} = ${ans}.`;
+      expl = tr(
+        `Primero el paréntesis: ${a} + ${b} = ${a + b}. Luego ${a + b} × ${c} = ${ans}.`,
+        `Parentheses first: ${a} + ${b} = ${a + b}. Then ${a + b} × ${c} = ${ans}.`
+      );
     } else if (tier === 3) {
       const a = randInt(4, 9);
       const b = randInt(3, 7);
       const d = randInt(2, 6);
       const q = randInt(2, Math.min(8, a * b - 2));
       const c = d * q;
-      expr = `${a} × ${b} − ${c} : ${d}`;
+      expr = `${a} × ${b} − ${c} ${divSym} ${d}`;
       ans = a * b - q;
       wrongOrder = Math.max(1, Math.round((a * b - c) / d));
-      expl = `Primero × y :: ${a}×${b} = ${a * b} y ${c}:${d} = ${q}. Después ${a * b} − ${q} = ${ans}.`;
+      expl = tr(
+        `Primero × y :: ${a}×${b} = ${a * b} y ${c}:${d} = ${q}. Después ${a * b} − ${q} = ${ans}.`,
+        `First × and ÷: ${a}×${b} = ${a * b} and ${c}÷${d} = ${q}. Then ${a * b} − ${q} = ${ans}.`
+      );
     } else {
       const a = randInt(4, 10);
       const b = randInt(2, 7);
@@ -1163,10 +1281,13 @@
       const d = randInt(2, 5);
       const q = randInt(2, 6);
       const e = d * q;
-      expr = `(${a} + ${b}) × ${c} − ${e} : ${d}`;
+      expr = `(${a} + ${b}) × ${c} − ${e} ${divSym} ${d}`;
       ans = (a + b) * c - q;
       wrongOrder = a + b * c - q;
-      expl = `Paréntesis (${a}+${b}=${a + b}), luego ${a + b}×${c}=${(a + b) * c} y ${e}:${d}=${q} → ${(a + b) * c} − ${q} = ${ans}.`;
+      expl = tr(
+        `Paréntesis (${a}+${b}=${a + b}), luego ${a + b}×${c}=${(a + b) * c} y ${e}:${d}=${q} → ${(a + b) * c} − ${q} = ${ans}.`,
+        `Parentheses (${a}+${b}=${a + b}), then ${a + b}×${c}=${(a + b) * c} and ${e}÷${d}=${q} → ${(a + b) * c} − ${q} = ${ans}.`
+      );
     }
 
     const { options, correctIndex } = buildNumericOptions(ans, [
@@ -1176,8 +1297,8 @@
     return {
       category: 'p5_combinadas',
       tier,
-      badge: `Jerarquía operaciones · ${tierLabel(tier)}`,
-      title: 'Resuelve respetando la jerarquía:',
+      badge: `${tr('Jerarquía operaciones', 'Order of operations')} · ${tierLabel(tier)}`,
+      title: tr('Resuelve respetando la jerarquía:', 'Solve using the order of operations:'),
       promptHTML: `<div class="expr-box expr-sm">${expr}</div>`,
       promptText: expr,
       options,
@@ -1203,14 +1324,17 @@
       return {
         category: 'p5_fracciones',
         tier,
-        badge: `Fracción de una cantidad · ${tierLabel(tier)}`,
-        title: 'Calcula la fracción de este número:',
-        promptHTML: `<div class="expr-box frac-expr">${rawFracHTML(n, d)} <span class="op-sym">de</span> ${total}</div>`,
-        promptText: `${n}/${d} de ${total}`,
+        badge: `${tr('Fracción de una cantidad', 'Fraction of a quantity')} · ${tierLabel(tier)}`,
+        title: tr('Calcula la fracción de este número:', 'Find the fraction of this number:'),
+        promptHTML: `<div class="expr-box frac-expr">${rawFracHTML(n, d)} <span class="op-sym">${tr('de', 'of')}</span> ${total}</div>`,
+        promptText: `${n}/${d} ${tr('de', 'of')} ${total}`,
         options,
         correctIndex,
         correctText: String(ans),
-        explanation: `Dividimos ${total} : ${d} = ${k} y multiplicamos por ${n}: ${k} × ${n} = ${ans}.`
+        explanation: tr(
+          `Dividimos ${total} : ${d} = ${k} y multiplicamos por ${n}: ${k} × ${n} = ${ans}.`,
+          `Divide ${total} ÷ ${d} = ${k}, then multiply by ${n}: ${k} × ${n} = ${ans}.`
+        )
       };
     }
 
@@ -1226,14 +1350,17 @@
       return {
         category: 'p5_fracciones',
         tier,
-        badge: `Fracciones equivalentes · ${tierLabel(tier)}`,
-        title: 'Encuentra el número que falta:',
+        badge: `${tr('Fracciones equivalentes', 'Equivalent fractions')} · ${tierLabel(tier)}`,
+        title: tr('Encuentra el número que falta:', 'Find the missing number:'),
         promptHTML: `<div class="expr-box frac-expr">${rawFracHTML(a, b)} <span class="op-sym">=</span> <span class="frac"><span class="num">?</span><span class="den">${targetDen}</span></span></div>`,
         promptText: `${a}/${b} = ?/${targetDen}`,
         options,
         correctIndex,
         correctText: String(ans),
-        explanation: `Multiplicamos el denominador por ${mult} (${b}×${mult}=${targetDen}), así que el numerador es ${a}×${mult} = ${ans}.`
+        explanation: tr(
+          `Multiplicamos el denominador por ${mult} (${b}×${mult}=${targetDen}), así que el numerador es ${a}×${mult} = ${ans}.`,
+          `Multiply the denominator by ${mult} (${b}×${mult}=${targetDen}), so the numerator is ${a}×${mult} = ${ans}.`
+        )
       };
     }
 
@@ -1267,14 +1394,17 @@
     return {
       category: 'p5_fracciones',
       tier,
-      badge: `Fracciones · ${tierLabel(tier)}`,
-      title: 'Calcula y simplifica:',
+      badge: `${tr('Fracciones', 'Fractions')} · ${tierLabel(tier)}`,
+      title: tr('Calcula y simplifica:', 'Calculate and simplify:'),
       promptHTML: `<div class="expr-box frac-expr">${rawFracHTML(a, b)} <span class="op-sym">${isAdd ? '+' : '−'}</span> ${rawFracHTML(c, d)}</div>`,
       promptText: `${a}/${b} ${isAdd ? '+' : '-'} ${c}/${d}`,
       options,
       correctIndex,
       correctText: fracToText(simplified),
-      explanation: `Común denominador ${cd}: (${sa} ${isAdd ? '+' : '−'} ${sc})/${cd} = ${rn}/${cd}${rn !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`
+      explanation: tr(
+        `Común denominador ${cd}: (${sa} ${isAdd ? '+' : '−'} ${sc})/${cd} = ${rn}/${cd}${rn !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`,
+        `Common denominator ${cd}: (${sa} ${isAdd ? '+' : '−'} ${sc})/${cd} = ${rn}/${cd}${rn !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`
+      )
     };
   }
 
@@ -1292,17 +1422,22 @@
       const { options, correctIndex, correctText } = buildDecimalOptions(ans, [
         ans * 10, ans / 10, ans * 100, ans / 100
       ], 3, 0);
+      const opSym = isMul ? '×' : tr(':', '÷');
+      const places = String(factor).length - 1;
       return {
         category: 'p5_decimales',
         tier,
-        badge: `Decimales (× / : 10,100…) · ${tierLabel(tier)}`,
-        title: 'Mueve la coma decimal:',
-        promptHTML: `<div class="expr-box">${fmtNum(promptNum, 3)} <span class="op-sym">${isMul ? '×' : ':'}</span> ${factor}</div>`,
-        promptText: `${fmtNum(promptNum, 3)} ${isMul ? '×' : ':'} ${factor}`,
+        badge: `${tr('Decimales (× / : 10,100…)', 'Decimals (× / ÷ 10,100…)')} · ${tierLabel(tier)}`,
+        title: tr('Mueve la coma decimal:', 'Shift the decimal point:'),
+        promptHTML: `<div class="expr-box">${fmtNum(promptNum, 3)} <span class="op-sym">${opSym}</span> ${factor}</div>`,
+        promptText: `${fmtNum(promptNum, 3)} ${opSym} ${factor}`,
         options,
         correctIndex,
         correctText,
-        explanation: `${isMul ? 'Al multiplicar' : 'Al dividir'} por ${factor} movemos la coma ${String(factor).length - 1} lugares a la ${isMul ? 'derecha' : 'izquierda'} → ${correctText}.`
+        explanation: tr(
+          `${isMul ? 'Al multiplicar' : 'Al dividir'} por ${factor} movemos la coma ${places} lugares a la ${isMul ? 'derecha' : 'izquierda'} → ${correctText}.`,
+          `${isMul ? 'Multiplying' : 'Dividing'} by ${factor} moves the decimal point ${places} ${places === 1 ? 'place' : 'places'} to the ${isMul ? 'right' : 'left'} → ${correctText}.`
+        )
       };
     }
 
@@ -1316,14 +1451,17 @@
     return {
       category: 'p5_decimales',
       tier,
-      badge: `Decimales × entero · ${tierLabel(tier)}`,
-      title: 'Multiplica el decimal:',
+      badge: `${tr('Decimales × entero', 'Decimal × whole number')} · ${tierLabel(tier)}`,
+      title: tr('Multiplica el decimal:', 'Multiply the decimal:'),
       promptHTML: `<div class="expr-box">${fmtNum(decVal, 1)} <span class="op-sym">×</span> ${k}</div>`,
       promptText: `${fmtNum(decVal, 1)} × ${k}`,
       options,
       correctIndex,
       correctText,
-      explanation: `${dInt} × ${k} = ${dInt * k}; con 1 cifra decimal queda ${correctText}.`
+      explanation: tr(
+        `${dInt} × ${k} = ${dInt * k}; con 1 cifra decimal queda ${correctText}.`,
+        `${dInt} × ${k} = ${dInt * k}; with 1 decimal place that gives ${correctText}.`
+      )
     };
   }
 
@@ -1349,14 +1487,14 @@
     return {
       category: 'p5_porcentajes',
       tier,
-      badge: `Porcentajes · ${tierLabel(tier)}`,
-      title: 'Calcula el porcentaje:',
-      promptHTML: `<div class="expr-box">${pct}% <span class="op-sym">de</span> ${total}</div>`,
-      promptText: `${pct}% de ${total}`,
+      badge: `${tr('Porcentajes', 'Percentages')} · ${tierLabel(tier)}`,
+      title: tr('Calcula el porcentaje:', 'Calculate the percentage:'),
+      promptHTML: `<div class="expr-box">${pct}% <span class="op-sym">${tr('de', 'of')}</span> ${total}</div>`,
+      promptText: `${pct}% ${tr('de', 'of')} ${total}`,
       options,
       correctIndex,
       correctText: String(ans),
-      explanation: `(${pct} × ${total}) : 100 = ${pct * total} : 100 = ${ans}.`
+      explanation: `(${pct} × ${total}) ${tr(':', '÷')} 100 = ${pct * total} ${tr(':', '÷')} 100 = ${ans}.`
     };
   }
 
@@ -1369,29 +1507,41 @@
     if (shape === 'square') {
       const l = randInt(3, tier <= 2 ? 10 : 15);
       ans = l * l;
-      prompt = `Cuadrado de lado ${l} cm`;
-      expl = `Área del cuadrado = lado × lado = ${l} × ${l} = ${ans} cm².`;
+      prompt = tr(`Cuadrado de lado ${l} cm`, `Square with side ${l} cm`);
+      expl = tr(
+        `Área del cuadrado = lado × lado = ${l} × ${l} = ${ans} cm².`,
+        `Area of a square = side × side = ${l} × ${l} = ${ans} cm².`
+      );
       cands = [l * 4, l * 2, ans + l, Math.max(1, ans - l)];
     } else if (shape === 'rect') {
       const b = randInt(4, tier <= 2 ? 11 : 16);
       const h = randInt(3, tier <= 2 ? 9 : 12);
       ans = b * h;
-      prompt = `Rectángulo: base ${b} cm, altura ${h} cm`;
-      expl = `Área del rectángulo = base × altura = ${b} × ${h} = ${ans} cm².`;
+      prompt = tr(`Rectángulo: base ${b} cm, altura ${h} cm`, `Rectangle: base ${b} cm, height ${h} cm`);
+      expl = tr(
+        `Área del rectángulo = base × altura = ${b} × ${h} = ${ans} cm².`,
+        `Area of a rectangle = base × height = ${b} × ${h} = ${ans} cm².`
+      );
       cands = [2 * (b + h), Math.round((b * h) / 2), ans + b, ans - h];
     } else if (shape === 'triangle') {
       const b = randInt(2, tier <= 2 ? 6 : 10) * 2;
       const h = randInt(3, tier <= 2 ? 9 : 13);
       ans = (b * h) / 2;
-      prompt = `Triángulo: base ${b} cm, altura ${h} cm`;
-      expl = `Área del triángulo = (base × altura) / 2 = (${b} × ${h}) / 2 = ${ans} cm².`;
+      prompt = tr(`Triángulo: base ${b} cm, altura ${h} cm`, `Triangle: base ${b} cm, height ${h} cm`);
+      expl = tr(
+        `Área del triángulo = (base × altura) / 2 = (${b} × ${h}) / 2 = ${ans} cm².`,
+        `Area of a triangle = (base × height) / 2 = (${b} × ${h}) / 2 = ${ans} cm².`
+      );
       cands = [b * h, b + h, ans + b, Math.max(1, ans - h)];
     } else {
       const D = randInt(4, 9) * 2;
       const d = randInt(2, Math.max(3, D / 2 - 1)) * 2;
       ans = (D * d) / 2;
-      prompt = `Rombo: diagonales ${D} cm y ${d} cm`;
-      expl = `Área del rombo = (D × d) / 2 = (${D} × ${d}) / 2 = ${ans} cm².`;
+      prompt = tr(`Rombo: diagonales ${D} cm y ${d} cm`, `Rhombus: diagonals ${D} cm and ${d} cm`);
+      expl = tr(
+        `Área del rombo = (D × d) / 2 = (${D} × ${d}) / 2 = ${ans} cm².`,
+        `Area of a rhombus = (D × d) / 2 = (${D} × ${d}) / 2 = ${ans} cm².`
+      );
       cands = [D * d, D + d, ans + d, Math.max(2, ans - D)];
     }
 
@@ -1401,10 +1551,10 @@
     return {
       category: 'p5_areas',
       tier,
-      badge: `Áreas planas · ${tierLabel(tier)}`,
-      title: 'Calcula el ÁREA de la figura:',
+      badge: `${tr('Áreas planas', '2D areas')} · ${tierLabel(tier)}`,
+      title: tr('Calcula el ÁREA de la figura:', 'Find the AREA of the shape:'),
       promptHTML: `<div class="expr-box expr-sm">${prompt}</div>`,
-      promptText: `Área ${prompt}`,
+      promptText: `${tr('Área', 'Area')} ${prompt}`,
       options,
       correctIndex: numRes.correctIndex,
       correctText: `${ans} cm²`,
@@ -1483,17 +1633,21 @@
     const labelNums = nums.join(', ');
     const factorDesc = nums.map(n => `${n} = ${primeFactorsString(n)}`).join(' · ');
 
+    const abbr = tr('M.C.D.', 'G.C.D.');
     return {
       category: 'mcd',
       tier,
-      badge: `M.C.D. · ${tierLabel(tier)}`,
-      title: 'Calcula el Máximo Común Divisor:',
-      promptHTML: `<div class="expr-box">M.C.D.(${labelNums})</div>`,
-      promptText: `M.C.D.(${labelNums})`,
+      badge: `${abbr} · ${tierLabel(tier)}`,
+      title: tr('Calcula el Máximo Común Divisor:', 'Find the Greatest Common Divisor:'),
+      promptHTML: `<div class="expr-box">${abbr}(${labelNums})</div>`,
+      promptText: `${abbr}(${labelNums})`,
       options,
       correctIndex,
       correctText: String(ans),
-      explanation: `${factorDesc} → Factores comunes al menor exponente: M.C.D. = ${ans}.`
+      explanation: tr(
+        `${factorDesc} → Factores comunes al menor exponente: M.C.D. = ${ans}.`,
+        `${factorDesc} → Common prime factors with the smallest exponent: G.C.D. = ${ans}.`
+      )
     };
   }
 
@@ -1551,17 +1705,21 @@
     const labelNums = chosen.join(', ');
     const factorDesc = chosen.map(n => `${n} = ${primeFactorsString(n)}`).join(' · ');
 
+    const abbr = tr('m.c.m.', 'L.C.M.');
     return {
       category: 'mcm',
       tier,
-      badge: `m.c.m. · ${tierLabel(tier)}`,
-      title: 'Calcula el mínimo común múltiplo:',
-      promptHTML: `<div class="expr-box">m.c.m.(${labelNums})</div>`,
-      promptText: `m.c.m.(${labelNums})`,
+      badge: `${abbr} · ${tierLabel(tier)}`,
+      title: tr('Calcula el mínimo común múltiplo:', 'Find the Least Common Multiple:'),
+      promptHTML: `<div class="expr-box">${abbr}(${labelNums})</div>`,
+      promptText: `${abbr}(${labelNums})`,
       options,
       correctIndex,
       correctText: String(ans),
-      explanation: `${factorDesc} → Comunes y no comunes al mayor exponente: m.c.m. = ${ans}.`
+      explanation: tr(
+        `${factorDesc} → Comunes y no comunes al mayor exponente: m.c.m. = ${ans}.`,
+        `${factorDesc} → All prime factors with the highest exponent: L.C.M. = ${ans}.`
+      )
     };
   }
 
@@ -1620,14 +1778,20 @@
 
       const { options, correctIndex, simplified } = buildFractionOptions(corr, candidates);
       explanation = b === d
-        ? `Mismo denominador (${b}): (${a} ${opType} ${c})/${b} = ${rawN}/${b}${rawN !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`
-        : `m.c.m.(${b}, ${d}) = ${commonDen} → ${scaledA}/${commonDen} ${opType} ${scaledC}/${commonDen} = ${rawN}/${commonDen}${rawN !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`;
+        ? tr(
+            `Mismo denominador (${b}): (${a} ${opType} ${c})/${b} = ${rawN}/${b}${rawN !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`,
+            `Same denominator (${b}): (${a} ${opType} ${c})/${b} = ${rawN}/${b}${rawN !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`
+          )
+        : tr(
+            `m.c.m.(${b}, ${d}) = ${commonDen} → ${scaledA}/${commonDen} ${opType} ${scaledC}/${commonDen} = ${rawN}/${commonDen}${rawN !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`,
+            `L.C.M.(${b}, ${d}) = ${commonDen} → ${scaledA}/${commonDen} ${opType} ${scaledC}/${commonDen} = ${rawN}/${commonDen}${rawN !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`
+          );
 
       return {
         category: 'fracciones',
         tier,
-        badge: `Fracciones · ${tierLabel(tier)}`,
-        title: 'Calcula y simplifica (fracción irreducible):',
+        badge: `${tr('Fracciones', 'Fractions')} · ${tierLabel(tier)}`,
+        title: tr('Calcula y simplifica (fracción irreducible):', 'Calculate and simplify (lowest terms):'),
         promptHTML: `<div class="expr-box frac-expr">${rawFracHTML(a, b)} <span class="op-sym">${opType}</span> ${rawFracHTML(c, d)}</div>`,
         promptText: `${a}/${b} ${opType} ${c}/${d}`,
         options,
@@ -1657,13 +1821,16 @@
         { n: corr.d, d: corr.n }
       ];
       const { options, correctIndex, simplified } = buildFractionOptions(corr, candidates);
-      explanation = `Numeradores: ${a} × ${c} = ${rawN}. Denominadores: ${b} × ${d} = ${rawD} → ${rawN}/${rawD}${rawN !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`;
+      explanation = tr(
+        `Numeradores: ${a} × ${c} = ${rawN}. Denominadores: ${b} × ${d} = ${rawD} → ${rawN}/${rawD}${rawN !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`,
+        `Numerators: ${a} × ${c} = ${rawN}. Denominators: ${b} × ${d} = ${rawD} → ${rawN}/${rawD}${rawN !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`
+      );
 
       return {
         category: 'fracciones',
         tier,
-        badge: `Fracciones · ${tierLabel(tier)}`,
-        title: 'Multiplica y simplifica (fracción irreducible):',
+        badge: `${tr('Fracciones', 'Fractions')} · ${tierLabel(tier)}`,
+        title: tr('Multiplica y simplifica (fracción irreducible):', 'Multiply and simplify (lowest terms):'),
         promptHTML: `<div class="expr-box frac-expr">${rawFracHTML(a, b)} <span class="op-sym">×</span> ${rawFracHTML(c, d)}</div>`,
         promptText: `${a}/${b} × ${c}/${d}`,
         options,
@@ -1683,15 +1850,19 @@
       { n: Math.max(1, corr.n - 1), d: corr.d }
     ];
     const { options, correctIndex, simplified } = buildFractionOptions(corr, candidates);
-    explanation = `En cruz: (${a} × ${d}) / (${b} × ${c}) = ${rawN}/${rawD}${rawN !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`;
+    const divSym = tr(':', '÷');
+    explanation = tr(
+      `En cruz: (${a} × ${d}) / (${b} × ${c}) = ${rawN}/${rawD}${rawN !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`,
+      `Cross-multiply: (${a} × ${d}) / (${b} × ${c}) = ${rawN}/${rawD}${rawN !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`
+    );
 
     return {
       category: 'fracciones',
       tier,
-      badge: `Fracciones · ${tierLabel(tier)}`,
-      title: 'Divide y simplifica (fracción irreducible):',
-      promptHTML: `<div class="expr-box frac-expr">${rawFracHTML(a, b)} <span class="op-sym">:</span> ${rawFracHTML(c, d)}</div>`,
-      promptText: `${a}/${b} : ${c}/${d}`,
+      badge: `${tr('Fracciones', 'Fractions')} · ${tierLabel(tier)}`,
+      title: tr('Divide y simplifica (fracción irreducible):', 'Divide and simplify (lowest terms):'),
+      promptHTML: `<div class="expr-box frac-expr">${rawFracHTML(a, b)} <span class="op-sym">${divSym}</span> ${rawFracHTML(c, d)}</div>`,
+      promptText: `${a}/${b} ${divSym} ${c}/${d}`,
       options,
       correctIndex,
       correctText: fracToText(simplified),
@@ -1716,14 +1887,17 @@
       return {
         category: 'p6_divisibilidad',
         tier,
-        badge: `Números primos · ${tierLabel(tier)}`,
-        title: '¿Cuál de estos números es PRIMO?',
-        promptHTML: `<div class="expr-box expr-sm">Solo divisible por 1 y por sí mismo</div>`,
-        promptText: 'Identifica el número primo',
+        badge: `${tr('Números primos', 'Prime numbers')} · ${tierLabel(tier)}`,
+        title: tr('¿Cuál de estos números es PRIMO?', 'Which of these numbers is PRIME?'),
+        promptHTML: `<div class="expr-box expr-sm">${tr('Solo divisible por 1 y por sí mismo', 'Only divisible by 1 and itself')}</div>`,
+        promptText: tr('Identifica el número primo', 'Identify the prime number'),
         options,
         correctIndex,
         correctText: String(ans),
-        explanation: `${ans} es primo (solo tiene divisores 1 y ${ans}); los demás son compuestos.`
+        explanation: tr(
+          `${ans} es primo (solo tiene divisores 1 y ${ans}); los demás son compuestos.`,
+          `${ans} is prime (its only divisors are 1 and ${ans}); the others are composite.`
+        )
       };
     }
 
@@ -1739,23 +1913,26 @@
       }
       const { options, correctIndex } = buildNumericOptions(ans, nonMults, 2);
       const ruleHint = rule === 3
-        ? 'la suma de sus cifras es múltiplo de 3'
+        ? tr('la suma de sus cifras es múltiplo de 3', 'the sum of its digits is a multiple of 3')
         : rule === 9
-          ? 'la suma de sus cifras es múltiplo de 9'
+          ? tr('la suma de sus cifras es múltiplo de 9', 'the sum of its digits is a multiple of 9')
           : rule === 5
-            ? 'termina en 0 o en 5'
-            : 'es par y la suma de sus cifras es múltiplo de 3';
+            ? tr('termina en 0 o en 5', 'it ends in 0 or 5')
+            : tr('es par y la suma de sus cifras es múltiplo de 3', 'it is even and the sum of its digits is a multiple of 3');
       return {
         category: 'p6_divisibilidad',
         tier,
-        badge: `Divisibilidad · ${tierLabel(tier)}`,
-        title: `¿Cuál de estos números es divisible por ${rule}?`,
-        promptHTML: `<div class="expr-box expr-sm">Criterio de divisibilidad del ${rule}</div>`,
-        promptText: `Divisible por ${rule}`,
+        badge: `${tr('Divisibilidad', 'Divisibility')} · ${tierLabel(tier)}`,
+        title: tr(`¿Cuál de estos números es divisible por ${rule}?`, `Which of these numbers is divisible by ${rule}?`),
+        promptHTML: `<div class="expr-box expr-sm">${tr(`Criterio de divisibilidad del ${rule}`, `Divisibility rule for ${rule}`)}</div>`,
+        promptText: tr(`Divisible por ${rule}`, `Divisible by ${rule}`),
         options,
         correctIndex,
         correctText: String(ans),
-        explanation: `${ans} es divisible por ${rule} porque ${ruleHint}.`
+        explanation: tr(
+          `${ans} es divisible por ${rule} porque ${ruleHint}.`,
+          `${ans} is divisible by ${rule} because ${ruleHint}.`
+        )
       };
     }
 
@@ -1779,14 +1956,17 @@
     return {
       category: 'p6_divisibilidad',
       tier,
-      badge: `Factorización prima · ${tierLabel(tier)}`,
-      title: 'Elige la descomposición en factores primos:',
+      badge: `${tr('Factorización prima', 'Prime factorization')} · ${tierLabel(tier)}`,
+      title: tr('Elige la descomposición en factores primos:', 'Choose the prime factorization:'),
       promptHTML: `<div class="expr-box">${n}</div>`,
-      promptText: `Factores primos de ${n}`,
+      promptText: tr(`Factores primos de ${n}`, `Prime factors of ${n}`),
       options,
       correctIndex,
       correctText: ans,
-      explanation: `Descomponiendo ${n} entre sus divisores primos obtenemos ${n} = ${ans}.`
+      explanation: tr(
+        `Descomponiendo ${n} entre sus divisores primos obtenemos ${n} = ${ans}.`,
+        `Breaking ${n} down into prime factors gives ${n} = ${ans}.`
+      )
     };
   }
 
@@ -1805,14 +1985,17 @@
       return {
         category: 'p6_potenciasRaices',
         tier,
-        badge: `Raíz cuadrada · ${tierLabel(tier)}`,
-        title: 'Calcula la raíz cuadrada exacta:',
+        badge: `${tr('Raíz cuadrada', 'Square root')} · ${tierLabel(tier)}`,
+        title: tr('Calcula la raíz cuadrada exacta:', 'Find the exact square root:'),
         promptHTML: `<div class="expr-box">${sqrtHTML(n)}</div>`,
         promptText: `√${n}`,
         options,
         correctIndex,
         correctText: String(r),
-        explanation: `${sqrtHTML(n).replace(/<[^>]+>/g, '')} = ${r}, porque ${r}² = ${r} × ${r} = ${n}.`
+        explanation: tr(
+          `${sqrtHTML(n).replace(/<[^>]+>/g, '')} = ${r}, porque ${r}² = ${r} × ${r} = ${n}.`,
+          `${sqrtHTML(n).replace(/<[^>]+>/g, '')} = ${r}, because ${r}² = ${r} × ${r} = ${n}.`
+        )
       };
     }
 
@@ -1830,8 +2013,8 @@
       return {
         category: 'p6_potenciasRaices',
         tier,
-        badge: `Potencias · ${tierLabel(tier)}`,
-        title: 'Calcula el valor de la potencia:',
+        badge: `${tr('Potencias', 'Powers')} · ${tierLabel(tier)}`,
+        title: tr('Calcula el valor de la potencia:', 'Calculate the value of the power:'),
         promptHTML: `<div class="expr-box">${base}${toSuperscript(exp)}</div>`,
         promptText: `${base}^${exp}`,
         options,
@@ -1851,14 +2034,17 @@
     return {
       category: 'p6_potenciasRaices',
       tier,
-      badge: `Potencias y raíces · ${tierLabel(tier)}`,
-      title: 'Calcula:',
+      badge: `${tr('Potencias y raíces', 'Powers & roots')} · ${tierLabel(tier)}`,
+      title: tr('Calcula:', 'Calculate:'),
       promptHTML: `<div class="expr-box">${a}² <span class="op-sym">+</span> ${sqrtHTML(r * r)}</div>`,
       promptText: `${a}² + √${r * r}`,
       options,
       correctIndex,
       correctText: String(ans),
-      explanation: `${a}² = ${a * a} y √${r * r} = ${r} → ${a * a} + ${r} = ${ans}.`
+      explanation: tr(
+        `${a}² = ${a * a} y √${r * r} = ${r} → ${a * a} + ${r} = ${ans}.`,
+        `${a}² = ${a * a} and √${r * r} = ${r} → ${a * a} + ${r} = ${ans}.`
+      )
     };
   }
 
@@ -1891,8 +2077,8 @@
     return {
       category: 'p6_enteros',
       tier,
-      badge: `Números enteros · ${tierLabel(tier)}`,
-      title: 'Calcula con números enteros:',
+      badge: `${tr('Números enteros', 'Integers')} · ${tierLabel(tier)}`,
+      title: tr('Calcula con números enteros:', 'Calculate with integers:'),
       promptHTML: `<div class="expr-box">${expr}</div>`,
       promptText: expr,
       options,
@@ -1912,7 +2098,14 @@
       while (q2 === q1) q2++;
       const total1 = q1 * unitPrice;
       const ans = q2 * unitPrice;
-      const items = pick(['cuadernos', 'entradas', 'kilos de manzanas', 'cromos', 'botellas']);
+      const itemPair = pick([
+        ['cuadernos', 'notebooks'],
+        ['entradas', 'tickets'],
+        ['kilos de manzanas', 'kilos of apples'],
+        ['cromos', 'stickers'],
+        ['botellas', 'bottles']
+      ]);
+      const items = tr(itemPair[0], itemPair[1]);
       const { options, correctIndex } = buildNumericOptions(ans, [
         ans + unitPrice, Math.max(1, ans - unitPrice), total1 + q2, Math.round((total1 * q1) / q2)
       ], 1);
@@ -1920,14 +2113,23 @@
       return {
         category: 'p6_proporcionalidad',
         tier,
-        badge: `Regla de tres · ${tierLabel(tier)}`,
-        title: 'Proporcionalidad directa:',
-        promptHTML: `<div class="prompt-text-box">Si <strong>${q1} ${items}</strong> cuestan <strong>${total1} €</strong>, ¿cuánto cuestan <strong>${q2} ${items}</strong>?</div>`,
-        promptText: `${q1} cuestan ${total1}€, ¿${q2}?`,
+        badge: `${tr('Regla de tres', 'Rule of three')} · ${tierLabel(tier)}`,
+        title: tr('Proporcionalidad directa:', 'Direct proportionality:'),
+        promptHTML: tr(
+          `<div class="prompt-text-box">Si <strong>${q1} ${items}</strong> cuestan <strong>${total1} €</strong>, ¿cuánto cuestan <strong>${q2} ${items}</strong>?</div>`,
+          `<div class="prompt-text-box">If <strong>${q1} ${items}</strong> cost <strong>${total1} €</strong>, how much do <strong>${q2} ${items}</strong> cost?</div>`
+        ),
+        promptText: tr(
+          `${q1} cuestan ${total1}€, ¿${q2}?`,
+          `${q1} cost ${total1}€, how much for ${q2}?`
+        ),
         options: opts,
         correctIndex,
         correctText: `${ans} €`,
-        explanation: `Cada unidad cuesta ${total1} : ${q1} = ${unitPrice} €. Por tanto, ${q2} × ${unitPrice} = ${ans} €.`
+        explanation: tr(
+          `Cada unidad cuesta ${total1} : ${q1} = ${unitPrice} €. Por tanto, ${q2} × ${unitPrice} = ${ans} €.`,
+          `Each one costs ${total1} ÷ ${q1} = ${unitPrice} €. So ${q2} × ${unitPrice} = ${ans} €.`
+        )
       };
     }
 
@@ -1943,14 +2145,20 @@
     return {
       category: 'p6_proporcionalidad',
       tier,
-      badge: `Descuentos (%) · ${tierLabel(tier)}`,
-      title: 'Calcula el precio final rebajado:',
-      promptHTML: `<div class="prompt-text-box">Un juego cuesta <strong>${price} €</strong> y tiene un <strong>${pct}% de descuento</strong>. ¿Cuánto pagas?</div>`,
-      promptText: `${price}€ con ${pct}% descuento`,
+      badge: `${tr('Descuentos (%)', 'Discounts (%)')} · ${tierLabel(tier)}`,
+      title: tr('Calcula el precio final rebajado:', 'Calculate the final sale price:'),
+      promptHTML: tr(
+        `<div class="prompt-text-box">Un juego cuesta <strong>${price} €</strong> y tiene un <strong>${pct}% de descuento</strong>. ¿Cuánto pagas?</div>`,
+        `<div class="prompt-text-box">A game costs <strong>${price} €</strong> and has a <strong>${pct}% discount</strong>. How much do you pay?</div>`
+      ),
+      promptText: tr(`${price}€ con ${pct}% descuento`, `${price}€ with ${pct}% discount`),
       options: opts,
       correctIndex,
       correctText: `${ans} €`,
-      explanation: `El ${pct}% de ${price} € es ${disc} €. Precio final: ${price} − ${disc} = ${ans} €.`
+      explanation: tr(
+        `El ${pct}% de ${price} € es ${disc} €. Precio final: ${price} − ${disc} = ${ans} €.`,
+        `${pct}% of ${price} € is ${disc} €. Final price: ${price} − ${disc} = ${ans} €.`
+      )
     };
   }
 

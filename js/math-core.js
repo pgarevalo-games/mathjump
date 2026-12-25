@@ -1,11 +1,23 @@
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory();
+    module.exports = factory(require('./i18n.js'));
   } else {
-    root.MarioMathCore = factory();
+    root.MarioMathCore = factory(root.MarioI18n);
   }
-})(typeof self !== 'undefined' ? self : this, function () {
+})(typeof self !== 'undefined' ? self : this, function (I18n) {
   'use strict';
+
+  function getLang() {
+    return I18n && typeof I18n.getLang === 'function' ? I18n.getLang() : 'es';
+  }
+
+  function isEn() {
+    return getLang() === 'en';
+  }
+
+  function tr(es, en) {
+    return isEn() ? en : es;
+  }
 
   function randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -21,14 +33,23 @@
   }
 
   function tierLabel(tier) {
-    const labels = {
-      1: '⭐ Fácil',
-      2: '⭐⭐ Media',
-      3: '⭐⭐⭐ Avanzada',
-      4: '⭐⭐⭐⭐ Experto',
-      5: '🔥 Maestro',
-      6: '👑 Leyenda'
-    };
+    const labels = isEn()
+      ? {
+          1: '⭐ Easy',
+          2: '⭐⭐ Medium',
+          3: '⭐⭐⭐ Advanced',
+          4: '⭐⭐⭐⭐ Expert',
+          5: '🔥 Master',
+          6: '👑 Legend'
+        }
+      : {
+          1: '⭐ Fácil',
+          2: '⭐⭐ Media',
+          3: '⭐⭐⭐ Avanzada',
+          4: '⭐⭐⭐⭐ Experto',
+          5: '🔥 Maestro',
+          6: '👑 Leyenda'
+        };
     return labels[clampTier(tier)];
   }
 
@@ -115,11 +136,11 @@
     return true;
   }
 
-  // Formato numérico español (coma decimal, sin ceros superfluos)
+  // Formato numérico según idioma (coma decimal en ES, punto decimal en EN)
   function fmtNum(val, maxDec = 3) {
     const rounded = Number(Number(val).toFixed(maxDec));
     const clean = Object.is(rounded, -0) ? 0 : rounded;
-    return String(clean).replace('.', ',');
+    return isEn() ? String(clean) : String(clean).replace('.', ',');
   }
 
   function fmtSignedInt(val) {
@@ -186,17 +207,24 @@
     `;
   }
 
-  // Operación vertical adaptable a 2, 3 o 4 cifras (UM, C, D, U)
+  // Operación vertical adaptable a 2, 3 o 4 cifras (UM/C/D/U en ES · Th/H/T/O en EN)
   function verticalCalcHTML(a, b, opSymbol, minCols = 2) {
     const maxVal = Math.max(a, b);
     const needed = Math.max(minCols, String(maxVal).length);
     const cols = Math.min(4, Math.max(2, needed));
-    const colMeta = [
-      { label: 'UM', cls: 'um' },
-      { label: 'C', cls: 'cen' },
-      { label: 'D', cls: 'dec' },
-      { label: 'U', cls: 'uni' }
-    ].slice(4 - cols);
+    const colMeta = (isEn()
+      ? [
+          { label: 'Th', cls: 'um' },
+          { label: 'H', cls: 'cen' },
+          { label: 'T', cls: 'dec' },
+          { label: 'O', cls: 'uni' }
+        ]
+      : [
+          { label: 'UM', cls: 'um' },
+          { label: 'C', cls: 'cen' },
+          { label: 'D', cls: 'dec' },
+          { label: 'U', cls: 'uni' }
+        ]).slice(4 - cols);
 
     const digitsOf = num => {
       const s = String(num).padStart(cols, ' ');
@@ -415,6 +443,9 @@
   }
 
   return {
+    getLang,
+    isEn,
+    tr,
     randInt,
     pick,
     clampTier,

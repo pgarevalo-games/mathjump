@@ -8,6 +8,7 @@
   'use strict';
 
   const {
+    tr, isEn,
     randInt, pick, clampTier, tierLabel, shuffle,
     gcd, simplifyFrac, fracToText, toSuperscript,
     fmtSignedInt, formatPoly, fracHTML, rawFracHTML, sqrtHTML, systemHTML,
@@ -70,7 +71,10 @@
       const b = pick([randInt(-8, -2), randInt(2, 8)]);
       ans = a * b;
       expr = `${fmtParen(a)} × ${fmtParen(b)}`;
-      expl = `Regla de signos: ${a < 0 && b < 0 ? '(−)·(−) = +' : '(−)·(+) = −'} → ${fmtSignedInt(ans)}.`;
+      expl = tr(
+        `Regla de signos: ${a < 0 && b < 0 ? '(−)·(−) = +' : '(−)·(+) = −'} → ${fmtSignedInt(ans)}.`,
+        `Sign rule: ${a < 0 && b < 0 ? '(−)·(−) = +' : '(−)·(+) = −'} → ${fmtSignedInt(ans)}.`
+      );
       cands = [-ans, a + b, ans + 2, ans - 2];
     } else if (tier === 2) {
       const a = randInt(-8, 10);
@@ -78,7 +82,10 @@
       const c = randInt(-6, -2);
       ans = a + b * c;
       expr = `${fmtSignedInt(a)} + ${b} × ${fmtParen(c)}`;
-      expl = `Primero el producto: ${b} × (${c}) = ${b * c}. Luego ${a} + (${b * c}) = ${fmtSignedInt(ans)}.`;
+      expl = tr(
+        `Primero el producto: ${b} × (${c}) = ${b * c}. Luego ${a} + (${b * c}) = ${fmtSignedInt(ans)}.`,
+        `Multiply first: ${b} × (${c}) = ${b * c}. Then ${a} + (${b * c}) = ${fmtSignedInt(ans)}.`
+      );
       cands = [(a + b) * c, a - b * c, -ans, ans + 2];
     } else if (tier === 3) {
       const a = randInt(2, 9);
@@ -87,7 +94,10 @@
       const d = randInt(-10, 10);
       ans = (a - b) * c + d;
       expr = `(${a} − ${b}) × ${fmtParen(c)} ${d >= 0 ? '+ ' + d : '− ' + Math.abs(d)}`;
-      expl = `Paréntesis: ${a} − ${b} = ${a - b}. Producto: (${a - b})×(${c}) = ${(a - b) * c}. Final: ${(a - b) * c} ${d >= 0 ? '+' : '−'} ${Math.abs(d)} = ${fmtSignedInt(ans)}.`;
+      expl = tr(
+        `Paréntesis: ${a} − ${b} = ${a - b}. Producto: (${a - b})×(${c}) = ${(a - b) * c}. Final: ${(a - b) * c} ${d >= 0 ? '+' : '−'} ${Math.abs(d)} = ${fmtSignedInt(ans)}.`,
+        `Parentheses: ${a} − ${b} = ${a - b}. Multiply: (${a - b})×(${c}) = ${(a - b) * c}. Final: ${(a - b) * c} ${d >= 0 ? '+' : '−'} ${Math.abs(d)} = ${fmtSignedInt(ans)}.`
+      );
       cands = [(b - a) * c + d, (a - b) * (-c) + d, -ans, ans + 3];
     } else {
       const d = pick([-4, -3, -2, 2, 3, 4]);
@@ -97,8 +107,11 @@
       const b = randInt(-5, -2);
       const c = randInt(2, 6);
       ans = a - (b * c + q);
-      expr = `${fmtSignedInt(a)} − [${fmtParen(b)} × ${c} + ${fmtParen(num)} : ${fmtParen(d)}]`;
-      expl = `Corchete: ${b * c} + (${q}) = ${b * c + q}. Luego ${a} − (${b * c + q}) = ${fmtSignedInt(ans)}.`;
+      expr = `${fmtSignedInt(a)} − [${fmtParen(b)} × ${c} + ${fmtParen(num)} ${tr(':', '÷')} ${fmtParen(d)}]`;
+      expl = tr(
+        `Corchete: ${b * c} + (${q}) = ${b * c + q}. Luego ${a} − (${b * c + q}) = ${fmtSignedInt(ans)}.`,
+        `Brackets: ${b * c} + (${q}) = ${b * c + q}. Then ${a} − (${b * c + q}) = ${fmtSignedInt(ans)}.`
+      );
       cands = [a + (b * c + q), -ans, a - (b * c - q), ans + 4];
     }
 
@@ -106,8 +119,8 @@
     return {
       category: 'e1_enteros',
       tier,
-      badge: `Enteros · ${tierLabel(tier)}`,
-      title: 'Calcula la operación con enteros:',
+      badge: `${tr('Enteros', 'Integers')} · ${tierLabel(tier)}`,
+      title: tr('Calcula la operación con enteros:', 'Evaluate the integer expression:'),
       promptHTML: `<div class="expr-box expr-sm">${expr}</div>`,
       promptText: expr,
       options,
@@ -129,15 +142,21 @@
         const m = randInt(3, 7);
         const n = isMul ? randInt(2, 6) : randInt(1, m - 1);
         ansExp = isMul ? m + n : m - n;
-        expr = `${base}${toSuperscript(m)} ${isMul ? '·' : ':'} ${base}${toSuperscript(n)}`;
-        expl = `Misma base: ${isMul ? 'sumamos' : 'restamos'} exponentes (${m} ${isMul ? '+' : '−'} ${n} = ${ansExp}) → ${base}${toSuperscript(ansExp)}.`;
+        expr = `${base}${toSuperscript(m)} ${isMul ? '·' : tr(':', '÷')} ${base}${toSuperscript(n)}`;
+        expl = tr(
+          `Misma base: ${isMul ? 'sumamos' : 'restamos'} exponentes (${m} ${isMul ? '+' : '−'} ${n} = ${ansExp}) → ${base}${toSuperscript(ansExp)}.`,
+          `Same base: ${isMul ? 'add' : 'subtract'} exponents (${m} ${isMul ? '+' : '−'} ${n} = ${ansExp}) → ${base}${toSuperscript(ansExp)}.`
+        );
       } else {
         const m = randInt(2, 5);
         const n = randInt(2, 4);
         const k = randInt(1, m * n - 1);
         ansExp = m * n - k;
-        expr = `(${base}${toSuperscript(m)})${toSuperscript(n)} : ${base}${toSuperscript(k)}`;
-        expl = `Potencia de potencia (${m}×${n}=${m * n}) menos ${k} → ${base}${toSuperscript(ansExp)}.`;
+        expr = `(${base}${toSuperscript(m)})${toSuperscript(n)} ${tr(':', '÷')} ${base}${toSuperscript(k)}`;
+        expl = tr(
+          `Potencia de potencia (${m}×${n}=${m * n}) menos ${k} → ${base}${toSuperscript(ansExp)}.`,
+          `Power of a power (${m}×${n}=${m * n}) minus ${k} → ${base}${toSuperscript(ansExp)}.`
+        );
       }
       const correct = `${base}${toSuperscript(ansExp)}`;
       const { options, correctIndex } = buildChoiceOptions(correct, [
@@ -149,8 +168,8 @@
       return {
         category: 'e1_potenciasRaices',
         tier,
-        badge: `Potencias · ${tierLabel(tier)}`,
-        title: 'Expresa como una sola potencia:',
+        badge: `${tr('Potencias', 'Powers')} · ${tierLabel(tier)}`,
+        title: tr('Expresa como una sola potencia:', 'Write as a single power:'),
         promptHTML: `<div class="expr-box">${expr}</div>`,
         promptText: expr,
         options,
@@ -170,14 +189,17 @@
       return {
         category: 'e1_potenciasRaices',
         tier,
-        badge: `Potencias base negativa · ${tierLabel(tier)}`,
-        title: 'Calcula el valor exacto:',
+        badge: `${tr('Potencias base negativa', 'Negative base powers')} · ${tierLabel(tier)}`,
+        title: tr('Calcula el valor exacto:', 'Calculate the exact value:'),
         promptHTML: `<div class="expr-box">(−${Math.abs(base)})${toSuperscript(exp)}</div>`,
         promptText: `(${base})^${exp}`,
         options,
         correctIndex,
         correctText: fmtSignedInt(ans),
-        explanation: `Base negativa con exponente ${exp % 2 === 0 ? 'par → resultado positivo' : 'impar → resultado negativo'}: ${fmtSignedInt(ans)}.`
+        explanation: tr(
+          `Base negativa con exponente ${exp % 2 === 0 ? 'par → resultado positivo' : 'impar → resultado negativo'}: ${fmtSignedInt(ans)}.`,
+          `Negative base with an ${exp % 2 === 0 ? 'even exponent → positive result' : 'odd exponent → negative result'}: ${fmtSignedInt(ans)}.`
+        )
       };
     }
 
@@ -192,14 +214,17 @@
     return {
       category: 'e1_potenciasRaices',
       tier,
-      badge: `Raíces cuadradas · ${tierLabel(tier)}`,
-      title: 'Calcula:',
+      badge: `${tr('Raíces cuadradas', 'Square roots')} · ${tierLabel(tier)}`,
+      title: tr('Calcula:', 'Calculate:'),
       promptHTML: `<div class="expr-box">${exprHTML}</div>`,
       promptText: `√${r1 * r1} ${isSub ? '-' : '+'} √${r2 * r2}`,
       options,
       correctIndex,
       correctText: String(ans),
-      explanation: `√${r1 * r1} = ${r1} y √${r2 * r2} = ${r2} → ${r1} ${isSub ? '−' : '+'} ${r2} = ${ans}.`
+      explanation: tr(
+        `√${r1 * r1} = ${r1} y √${r2 * r2} = ${r2} → ${r1} ${isSub ? '−' : '+'} ${r2} = ${ans}.`,
+        `√${r1 * r1} = ${r1} and √${r2 * r2} = ${r2} → ${r1} ${isSub ? '−' : '+'} ${r2} = ${ans}.`
+      )
     };
   }
 
@@ -214,11 +239,17 @@
       if (Math.random() < 0.5) {
         const rhs = x + b;
         eq = `x + ${b} = ${rhs}`;
-        expl = `Restamos ${b}: x = ${rhs} − ${b} = ${x}.`;
+        expl = tr(
+          `Restamos ${b}: x = ${rhs} − ${b} = ${x}.`,
+          `Subtract ${b}: x = ${rhs} − ${b} = ${x}.`
+        );
       } else {
         const rhs = a * x;
         eq = `${a}x = ${rhs}`;
-        expl = `Dividimos entre ${a}: x = ${rhs} : ${a} = ${x}.`;
+        expl = tr(
+          `Dividimos entre ${a}: x = ${rhs} : ${a} = ${x}.`,
+          `Divide by ${a}: x = ${rhs} ÷ ${a} = ${x}.`
+        );
       }
     } else if (tier === 2) {
       x = randInt(-6, 9) || 4;
@@ -234,7 +265,10 @@
       const b = randInt(-9, 9) || 4;
       const d = (a - c) * x + b;
       eq = `${fmtLinExpr(a, b)} = ${fmtLinExpr(c, d)}`;
-      expl = `Agrupamos: (${a} − ${c})x = ${d} − (${b}) → ${a - c}x = ${d - b} → x = ${fmtSignedInt(x)}.`;
+      expl = tr(
+        `Agrupamos: (${a} − ${c})x = ${d} − (${b}) → ${a - c}x = ${d - b} → x = ${fmtSignedInt(x)}.`,
+        `Combine like terms: (${a} − ${c})x = ${d} − (${b}) → ${a - c}x = ${d - b} → x = ${fmtSignedInt(x)}.`
+      );
     } else if (tier === 4) {
       x = randInt(-5, 7) || 2;
       const a = randInt(2, 5);
@@ -242,7 +276,10 @@
       const c = randInt(1, a - 1);
       const rhsConst = a * (x + b) - c * x;
       eq = `${a}(x ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)}) = ${fmtLinExpr(c, rhsConst)}`;
-      expl = `Desarrollamos: ${a}x ${a * b >= 0 ? '+ ' + a * b : '− ' + Math.abs(a * b)} = ${fmtLinExpr(c, rhsConst)} → ${a - c}x = ${(a - c) * x} → x = ${fmtSignedInt(x)}.`;
+      expl = tr(
+        `Desarrollamos: ${a}x ${a * b >= 0 ? '+ ' + a * b : '− ' + Math.abs(a * b)} = ${fmtLinExpr(c, rhsConst)} → ${a - c}x = ${(a - c) * x} → x = ${fmtSignedInt(x)}.`,
+        `Expand: ${a}x ${a * b >= 0 ? '+ ' + a * b : '− ' + Math.abs(a * b)} = ${fmtLinExpr(c, rhsConst)} → ${a - c}x = ${(a - c) * x} → x = ${fmtSignedInt(x)}.`
+      );
     } else {
       // Tier 5-6: paréntesis en ambos lados a(x + b) = c(x + d) + e
       x = randInt(-6, 8) || -3;
@@ -252,15 +289,18 @@
       const d = randInt(-4, 4) || -2;
       const e = a * (x + b) - c * (x + d);
       eq = `${a}(x ${b >= 0 ? '+ ' + b : '− ' + Math.abs(b)}) = ${c}(x ${d >= 0 ? '+ ' + d : '− ' + Math.abs(d)})${e !== 0 ? (e > 0 ? ' + ' + e : ' − ' + Math.abs(e)) : ''}`;
-      expl = `Desarrollamos ambos lados y agrupamos: (${a} − ${c})x = ${(a - c) * x} → x = ${fmtSignedInt(x)}.`;
+      expl = tr(
+        `Desarrollamos ambos lados y agrupamos: (${a} − ${c})x = ${(a - c) * x} → x = ${fmtSignedInt(x)}.`,
+        `Expand both sides and combine like terms: (${a} − ${c})x = ${(a - c) * x} → x = ${fmtSignedInt(x)}.`
+      );
     }
 
     const { options, correctIndex } = buildNumericOptions(x, [-x, x + 1, x - 1, x + 2, x - 2]);
     return {
       category: 'e1_ecuaciones1',
       tier,
-      badge: `Ecuaciones 1er grado · ${tierLabel(tier)}`,
-      title: 'Resuelve la ecuación (halla x):',
+      badge: `${tr('Ecuaciones 1er grado', 'Linear equations')} · ${tierLabel(tier)}`,
+      title: tr('Resuelve la ecuación (halla x):', 'Solve the equation for x:'),
       promptHTML: `<div class="expr-box expr-sm">${eq}</div>`,
       promptText: eq,
       options,
@@ -285,10 +325,13 @@
       return {
         category: 'e1_proporcionalidad',
         tier,
-        badge: `Porcentajes · ${tierLabel(tier)}`,
-        title: '¿Qué porcentaje representa?',
-        promptHTML: `<div class="prompt-text-box">De <strong>${total}</strong> alumnos, <strong>${part}</strong> hacen deporte. ¿Qué porcentaje es?</div>`,
-        promptText: `${part} de ${total} en %`,
+        badge: `${tr('Porcentajes', 'Percentages')} · ${tierLabel(tier)}`,
+        title: tr('¿Qué porcentaje representa?', 'What percentage does it represent?'),
+        promptHTML: tr(
+          `<div class="prompt-text-box">De <strong>${total}</strong> alumnos, <strong>${part}</strong> hacen deporte. ¿Qué porcentaje es?</div>`,
+          `<div class="prompt-text-box">Out of <strong>${total}</strong> students, <strong>${part}</strong> play sports. What percentage is that?</div>`
+        ),
+        promptText: tr(`${part} de ${total} en %`, `${part} of ${total} as %`),
         options: opts,
         correctIndex,
         correctText: `${pct}%`,
@@ -304,19 +347,30 @@
     const { options, correctIndex } = buildNumericOptions(ans, [
       isInc ? base - delta : base + delta, delta, base + pct, base - pct
     ], 1);
-    const opts = options.map(o => ({ ...o, html: `${o.text} €`, text: `${o.text} €` }));
+    const opts = options.map(o => {
+      const lbl = tr(`${o.text} €`, `€${o.text}`);
+      return { ...o, html: lbl, text: lbl };
+    });
 
     return {
       category: 'e1_proporcionalidad',
       tier,
-      badge: `Aumentos y descuentos · ${tierLabel(tier)}`,
-      title: isInc ? 'Calcula el precio tras el aumento:' : 'Calcula el precio tras la rebaja:',
-      promptHTML: `<div class="prompt-text-box">Un artículo vale <strong>${base} €</strong> y ${isInc ? `sube un <strong>${pct}%</strong>` : `baja un <strong>${pct}%</strong>`}. ¿Precio final?</div>`,
-      promptText: `${base}€ ${isInc ? '+' : '-'}${pct}%`,
+      badge: `${tr('Aumentos y descuentos', 'Increases & discounts')} · ${tierLabel(tier)}`,
+      title: isInc
+        ? tr('Calcula el precio tras el aumento:', 'Calculate the price after the increase:')
+        : tr('Calcula el precio tras la rebaja:', 'Calculate the price after the discount:'),
+      promptHTML: tr(
+        `<div class="prompt-text-box">Un artículo vale <strong>${base} €</strong> y ${isInc ? `sube un <strong>${pct}%</strong>` : `baja un <strong>${pct}%</strong>`}. ¿Precio final?</div>`,
+        `<div class="prompt-text-box">An item costs <strong>€${base}</strong> and ${isInc ? `increases by <strong>${pct}%</strong>` : `is discounted by <strong>${pct}%</strong>`}. What is the final price?</div>`
+      ),
+      promptText: tr(`${base}€ ${isInc ? '+' : '-'}${pct}%`, `€${base} ${isInc ? '+' : '-'}${pct}%`),
       options: opts,
       correctIndex,
-      correctText: `${ans} €`,
-      explanation: `${pct}% de ${base} = ${delta} €. Precio final: ${base} ${isInc ? '+' : '−'} ${delta} = ${ans} €.`
+      correctText: tr(`${ans} €`, `€${ans}`),
+      explanation: tr(
+        `${pct}% de ${base} = ${delta} €. Precio final: ${base} ${isInc ? '+' : '−'} ${delta} = ${ans} €.`,
+        `${pct}% of ${base} = €${delta}. Final price: ${base} ${isInc ? '+' : '−'} ${delta} = €${ans}.`
+      )
     };
   }
 
@@ -341,16 +395,18 @@
       return {
         category: 'e1_geometria',
         tier,
-        badge: `Circunferencia y círculo · ${tierLabel(tier)}`,
-        title: askArea ? 'Calcula el ÁREA del círculo (en función de π):' : 'Calcula la LONGITUD de la circunferencia:',
-        promptHTML: `<div class="expr-box expr-sm">Radio r = ${r} cm</div>`,
-        promptText: `${askArea ? 'Área círculo' : 'Longitud circunferencia'} r=${r}`,
+        badge: `${tr('Circunferencia y círculo', 'Circle & circumference')} · ${tierLabel(tier)}`,
+        title: askArea
+          ? tr('Calcula el ÁREA del círculo (en función de π):', 'Calculate the AREA of the circle (in terms of π):')
+          : tr('Calcula la LONGITUD de la circunferencia:', 'Calculate the CIRCUMFERENCE of the circle:'),
+        promptHTML: `<div class="expr-box expr-sm">${tr('Radio', 'Radius')} r = ${r} cm</div>`,
+        promptText: `${askArea ? tr('Área círculo', 'Circle area') : tr('Longitud circunferencia', 'Circumference')} r=${r}`,
         options,
         correctIndex,
         correctText: correct,
         explanation: askArea
           ? `A = π · r² = π · ${r}² = ${ans}π cm².`
-          : `L = 2 · π · r = 2 · π · ${r} = ${ans}π cm.`
+          : `${tr('L', 'C')} = 2 · π · r = 2 · π · ${r} = ${ans}π cm.`
       };
     }
 
@@ -362,14 +418,14 @@
       return {
         category: 'e1_geometria',
         tier,
-        badge: `Pitágoras básico · ${tierLabel(tier)}`,
-        title: 'Halla la hipotenusa del triángulo rectángulo:',
-        promptHTML: `<div class="expr-box expr-sm">Catetos: ${a} cm y ${b} cm</div>`,
-        promptText: `Hipotenusa con catetos ${a} y ${b}`,
+        badge: `${tr('Pitágoras básico', 'Basic Pythagoras')} · ${tierLabel(tier)}`,
+        title: tr('Halla la hipotenusa del triángulo rectángulo:', 'Find the hypotenuse of the right triangle:'),
+        promptHTML: `<div class="expr-box expr-sm">${tr(`Catetos: ${a} cm y ${b} cm`, `Legs: ${a} cm and ${b} cm`)}</div>`,
+        promptText: tr(`Hipotenusa con catetos ${a} y ${b}`, `Hypotenuse with legs ${a} and ${b}`),
         options: opts,
         correctIndex,
         correctText: `${c} cm`,
-        explanation: `h = √(${a}² + ${b}²) = √(${a * a} + ${b * b}) = √${c * c} = ${c} cm.`
+        explanation: `${tr('h', 'c')} = √(${a}² + ${b}²) = √(${a * a} + ${b * b}) = √${c * c} = ${c} cm.`
       };
     }
 
@@ -384,10 +440,10 @@
     return {
       category: 'e1_geometria',
       tier,
-      badge: `Áreas (Trapecio) · ${tierLabel(tier)}`,
-      title: 'Calcula el área del trapecio:',
-      promptHTML: `<div class="expr-box expr-sm">Bases ${B} cm y ${b} cm · Altura ${h} cm</div>`,
-      promptText: `Trapecio B=${B}, b=${b}, h=${h}`,
+      badge: `${tr('Áreas (Trapecio)', 'Areas (Trapezoid)')} · ${tierLabel(tier)}`,
+      title: tr('Calcula el área del trapecio:', 'Calculate the area of the trapezoid:'),
+      promptHTML: `<div class="expr-box expr-sm">${tr(`Bases ${B} cm y ${b} cm · Altura ${h} cm`, `Bases ${B} cm and ${b} cm · Height ${h} cm`)}</div>`,
+      promptText: `${tr('Trapecio', 'Trapezoid')} B=${B}, b=${b}, h=${h}`,
       options: opts,
       correctIndex,
       correctText: `${ans} cm²`,
@@ -413,8 +469,8 @@
       return {
         category: 'e2_potenciasNotacion',
         tier,
-        badge: `Exponentes negativos · ${tierLabel(tier)}`,
-        title: 'Calcula el valor de la potencia:',
+        badge: `${tr('Exponentes negativos', 'Negative exponents')} · ${tierLabel(tier)}`,
+        title: tr('Calcula el valor de la potencia:', 'Evaluate the power:'),
         promptHTML: `<div class="expr-box">${base}${toSuperscript('-' + exp)}</div>`,
         promptText: `${base}^(-${exp})`,
         options,
@@ -427,49 +483,56 @@
     if (mode === 'sciNot') {
       const digit1 = randInt(1, 9);
       const digit2 = randInt(1, 9);
+      const sep = isEn() ? '.' : ',';
       if (tier <= 2) {
         const exp = randInt(3, 6);
         const val = (digit1 * 10 + digit2) * Math.pow(10, exp - 1);
-        const correct = `${digit1},${digit2} × 10${toSuperscript(exp)}`;
+        const correct = `${digit1}${sep}${digit2} × 10${toSuperscript(exp)}`;
         const { options, correctIndex } = buildChoiceOptions(correct, [
-          `${digit1},${digit2} × 10${toSuperscript(exp - 1)}`,
-          `${digit1},${digit2} × 10${toSuperscript(exp + 1)}`,
+          `${digit1}${sep}${digit2} × 10${toSuperscript(exp - 1)}`,
+          `${digit1}${sep}${digit2} × 10${toSuperscript(exp + 1)}`,
           `${digit1}${digit2} × 10${toSuperscript(exp)}`,
-          `${digit1},${digit2} × 10${toSuperscript('-' + exp)}`
+          `${digit1}${sep}${digit2} × 10${toSuperscript('-' + exp)}`
         ]);
         return {
           category: 'e2_potenciasNotacion',
           tier,
-          badge: `Notación científica · ${tierLabel(tier)}`,
-          title: 'Expresa en notación científica:',
-          promptHTML: `<div class="expr-box">${val.toLocaleString('es-ES')}</div>`,
-          promptText: `Notación científica de ${val}`,
+          badge: `${tr('Notación científica', 'Scientific notation')} · ${tierLabel(tier)}`,
+          title: tr('Expresa en notación científica:', 'Write in scientific notation:'),
+          promptHTML: `<div class="expr-box">${val.toLocaleString(isEn() ? 'en-US' : 'es-ES')}</div>`,
+          promptText: tr(`Notación científica de ${val}`, `Scientific notation of ${val}`),
           options,
           correctIndex,
           correctText: correct,
-          explanation: `Dejamos una cifra entera (${digit1},${digit2}) y contamos ${exp} lugares hacia la izquierda → ${correct}.`
+          explanation: tr(
+            `Dejamos una cifra entera (${digit1},${digit2}) y contamos ${exp} lugares hacia la izquierda → ${correct}.`,
+            `Keep one non-zero integer digit (${digit1}.${digit2}) and move the decimal point ${exp} places left → ${correct}.`
+          )
         };
       }
       const exp = randInt(2, 4);
-      const decStr = '0,' + '0'.repeat(exp - 1) + `${digit1}${digit2}`;
-      const correct = `${digit1},${digit2} × 10${toSuperscript('-' + exp)}`;
+      const decStr = `0${sep}` + '0'.repeat(exp - 1) + `${digit1}${digit2}`;
+      const correct = `${digit1}${sep}${digit2} × 10${toSuperscript('-' + exp)}`;
       const { options, correctIndex } = buildChoiceOptions(correct, [
-        `${digit1},${digit2} × 10${toSuperscript('-' + (exp + 1))}`,
-        `${digit1},${digit2} × 10${toSuperscript('-' + Math.max(1, exp - 1))}`,
-        `${digit1},${digit2} × 10${toSuperscript(exp)}`,
+        `${digit1}${sep}${digit2} × 10${toSuperscript('-' + (exp + 1))}`,
+        `${digit1}${sep}${digit2} × 10${toSuperscript('-' + Math.max(1, exp - 1))}`,
+        `${digit1}${sep}${digit2} × 10${toSuperscript(exp)}`,
         `${digit1}${digit2} × 10${toSuperscript('-' + exp)}`
       ]);
       return {
         category: 'e2_potenciasNotacion',
         tier,
-        badge: `Notación científica · ${tierLabel(tier)}`,
-        title: 'Expresa en notación científica:',
+        badge: `${tr('Notación científica', 'Scientific notation')} · ${tierLabel(tier)}`,
+        title: tr('Expresa en notación científica:', 'Write in scientific notation:'),
         promptHTML: `<div class="expr-box">${decStr}</div>`,
-        promptText: `Notación científica de ${decStr}`,
+        promptText: tr(`Notación científica de ${decStr}`, `Scientific notation of ${decStr}`),
         options,
         correctIndex,
         correctText: correct,
-        explanation: `Movemos la coma ${exp} puestos a la derecha → exponente negativo: ${correct}.`
+        explanation: tr(
+          `Movemos la coma ${exp} puestos a la derecha → exponente negativo: ${correct}.`,
+          `Move the decimal point ${exp} places right → negative exponent: ${correct}.`
+        )
       };
     }
 
@@ -479,7 +542,7 @@
     const isMul = Math.random() < 0.5;
     const ansExp = isMul ? m + n : m - n;
     const correct = ansExp === 0 ? '1' : `${base}${toSuperscript(ansExp)}`;
-    const expr = `${base}${toSuperscript(m)} ${isMul ? '·' : ':'} ${base}${toSuperscript(n)}`;
+    const expr = `${base}${toSuperscript(m)} ${isMul ? '·' : tr(':', '÷')} ${base}${toSuperscript(n)}`;
     const { options, correctIndex } = buildChoiceOptions(correct, [
       `${base}${toSuperscript(isMul ? m - n : m + n)}`,
       `${base}${toSuperscript(ansExp + 1)}`,
@@ -489,14 +552,17 @@
     return {
       category: 'e2_potenciasNotacion',
       tier,
-      badge: `Potencias enteras · ${tierLabel(tier)}`,
-      title: 'Simplifica como una sola potencia:',
+      badge: `${tr('Potencias enteras', 'Integer powers')} · ${tierLabel(tier)}`,
+      title: tr('Simplifica como una sola potencia:', 'Simplify as a single power:'),
       promptHTML: `<div class="expr-box">${expr}</div>`,
       promptText: expr,
       options,
       correctIndex,
       correctText: correct,
-      explanation: `Exponente: ${m} ${isMul ? '+' : '−'} (${n}) = ${ansExp} → ${correct}.`
+      explanation: tr(
+        `Exponente: ${m} ${isMul ? '+' : '−'} (${n}) = ${ansExp} → ${correct}.`,
+        `Exponent: ${m} ${isMul ? '+' : '−'} (${n}) = ${ansExp} → ${correct}.`
+      )
     };
   }
 
@@ -517,14 +583,17 @@
       return {
         category: 'e2_polinomios',
         tier,
-        badge: `Valor numérico · ${tierLabel(tier)}`,
-        title: `Calcula P(${fmtSignedInt(val)}):`,
+        badge: `${tr('Valor numérico', 'Evaluating polynomials')} · ${tierLabel(tier)}`,
+        title: `${tr('Calcula', 'Evaluate')} P(${fmtSignedInt(val)}):`,
         promptHTML: `<div class="expr-box expr-sm">P(x) = ${poly}</div>`,
-        promptText: `P(${val}) para P(x) = ${poly}`,
+        promptText: tr(`P(${val}) para P(x) = ${poly}`, `P(${val}) for P(x) = ${poly}`),
         options,
         correctIndex,
         correctText: fmtSignedInt(ans),
-        explanation: `Sustituimos x = ${fmtSignedInt(val)}: ${c2}·(${val})² ${c1 >= 0 ? '+' : '−'} ${Math.abs(c1)}·(${val}) ${c0 >= 0 ? '+' : '−'} ${Math.abs(c0)} = ${fmtSignedInt(ans)}.`
+        explanation: tr(
+          `Sustituimos x = ${fmtSignedInt(val)}: ${c2}·(${val})² ${c1 >= 0 ? '+' : '−'} ${Math.abs(c1)}·(${val}) ${c0 >= 0 ? '+' : '−'} ${Math.abs(c0)} = ${fmtSignedInt(ans)}.`,
+          `Substitute x = ${fmtSignedInt(val)}: ${c2}·(${val})² ${c1 >= 0 ? '+' : '−'} ${Math.abs(c1)}·(${val}) ${c0 >= 0 ? '+' : '−'} ${Math.abs(c0)} = ${fmtSignedInt(ans)}.`
+        )
       };
     }
 
@@ -551,14 +620,17 @@
       return {
         category: 'e2_polinomios',
         tier,
-        badge: `Operar polinomios · ${tierLabel(tier)}`,
-        title: 'Opera y reduce términos semejantes:',
+        badge: `${tr('Operar polinomios', 'Polynomial operations')} · ${tierLabel(tier)}`,
+        title: tr('Opera y reduce términos semejantes:', 'Simplify by combining like terms:'),
         promptHTML: `<div class="expr-box expr-xs">(${pA}) ${isAdd ? '+' : '−'} (${pB})</div>`,
         promptText: `(${pA}) ${isAdd ? '+' : '-'} (${pB})`,
         options,
         correctIndex,
         correctText: ans,
-        explanation: `Agrupando coeficientes de x², x e independiente obtenemos ${ans}.`
+        explanation: tr(
+          `Agrupando coeficientes de x², x e independiente obtenemos ${ans}.`,
+          `Combining the x², x, and constant terms gives ${ans}.`
+        )
       };
     }
 
@@ -579,8 +651,8 @@
       return {
         category: 'e2_polinomios',
         tier,
-        badge: `Identidades notables · ${tierLabel(tier)}`,
-        title: 'Desarrolla la identidad notable:',
+        badge: `${tr('Identidades notables', 'Algebraic identities')} · ${tierLabel(tier)}`,
+        title: tr('Desarrolla la identidad notable:', 'Expand the algebraic identity:'),
         promptHTML: `<div class="expr-box expr-sm">(${axStr} + ${b})(${axStr} − ${b})</div>`,
         promptText: `(${axStr} + ${b})(${axStr} - ${b})`,
         options,
@@ -602,8 +674,8 @@
     return {
       category: 'e2_polinomios',
       tier,
-      badge: `Identidades notables · ${tierLabel(tier)}`,
-      title: 'Desarrolla el cuadrado:',
+      badge: `${tr('Identidades notables', 'Algebraic identities')} · ${tierLabel(tier)}`,
+      title: tr('Desarrolla el cuadrado:', 'Expand the square:'),
       promptHTML: `<div class="expr-box">(${axStr} ${isSum ? '+' : '−'} ${b})²</div>`,
       promptText: `(${axStr} ${isSum ? '+' : '-'} ${b})²`,
       options,
@@ -615,22 +687,23 @@
 
   function generateE2Ecuaciones(rawTier = 1) {
     const tier = clampTier(rawTier);
+    const conj = tr('y', 'and');
 
     if (tier === 1) {
       // Ecuación de 2º grado incompleta: x² - k² = 0
       const r = randInt(2, 10);
-      const correct = `x = ${r} y x = −${r}`;
+      const correct = `x = ${r} ${conj} x = −${r}`;
       const { options, correctIndex } = buildChoiceOptions(correct, [
-        `Solo x = ${r}`,
-        `x = ${r * r} y x = −${r * r}`,
-        `x = ${r + 1} y x = −${r + 1}`,
-        `Sin solución real`
+        tr(`Solo x = ${r}`, `Only x = ${r}`),
+        `x = ${r * r} ${conj} x = −${r * r}`,
+        `x = ${r + 1} ${conj} x = −${r + 1}`,
+        tr('Sin solución real', 'No real solution')
       ]);
       return {
         category: 'e2_ecuaciones',
         tier,
-        badge: `Ecuación 2º grado · ${tierLabel(tier)}`,
-        title: 'Resuelve la ecuación:',
+        badge: `${tr('Ecuación 2º grado', 'Quadratic equation')} · ${tierLabel(tier)}`,
+        title: tr('Resuelve la ecuación:', 'Solve the equation:'),
         promptHTML: `<div class="expr-box">x² − ${r * r} = 0</div>`,
         promptText: `x² - ${r * r} = 0`,
         options,
@@ -646,24 +719,27 @@
       const r = randInt(-7, 7) || 4;
       const b = -a * r;
       const poly = formatPoly([a, b, 0]);
-      const correct = `x = 0 y x = ${fmtSignedInt(r)}`;
+      const correct = `x = 0 ${conj} x = ${fmtSignedInt(r)}`;
       const { options, correctIndex } = buildChoiceOptions(correct, [
-        `x = 0 y x = ${fmtSignedInt(-r)}`,
-        `Solo x = ${fmtSignedInt(r)}`,
-        `x = ${fmtSignedInt(r)} y x = ${fmtSignedInt(-r)}`,
-        `x = 0 y x = ${fmtSignedInt(b)}`
+        `x = 0 ${conj} x = ${fmtSignedInt(-r)}`,
+        tr(`Solo x = ${fmtSignedInt(r)}`, `Only x = ${fmtSignedInt(r)}`),
+        `x = ${fmtSignedInt(r)} ${conj} x = ${fmtSignedInt(-r)}`,
+        `x = 0 ${conj} x = ${fmtSignedInt(b)}`
       ]);
       return {
         category: 'e2_ecuaciones',
         tier,
-        badge: `Ecuación 2º grado · ${tierLabel(tier)}`,
-        title: 'Resuelve sacando factor común:',
+        badge: `${tr('Ecuación 2º grado', 'Quadratic equation')} · ${tierLabel(tier)}`,
+        title: tr('Resuelve sacando factor común:', 'Solve by factoring out x:'),
         promptHTML: `<div class="expr-box">${poly} = 0</div>`,
         promptText: `${poly} = 0`,
         options,
         correctIndex,
         correctText: correct,
-        explanation: `Factor común x(${fmtLinExpr(a, b)}) = 0 → ${correct}.`
+        explanation: tr(
+          `Factor común x(${fmtLinExpr(a, b)}) = 0 → ${correct}.`,
+          `Factor out x: x(${fmtLinExpr(a, b)}) = 0 → ${correct}.`
+        )
       };
     }
 
@@ -675,26 +751,29 @@
     const b = -(r1 + r2);
     const c = r1 * r2;
     const poly = formatPoly([1, b, c]);
-    const correct = `x = ${fmtSignedInt(r1)} y x = ${fmtSignedInt(r2)}`;
+    const correct = `x = ${fmtSignedInt(r1)} ${conj} x = ${fmtSignedInt(r2)}`;
     const { options, correctIndex } = buildChoiceOptions(correct, [
-      `x = ${fmtSignedInt(-r2)} y x = ${fmtSignedInt(-r1)}`,
-      `x = ${fmtSignedInt(r1)} y x = ${fmtSignedInt(-r2)}`,
-      `x = ${fmtSignedInt(-r1)} y x = ${fmtSignedInt(r2)}`,
-      `x = ${fmtSignedInt(r1 + 1)} y x = ${fmtSignedInt(r2 + 1)}`,
-      `x = ${fmtSignedInt(r1 - 1)} y x = ${fmtSignedInt(r2 + 1)}`,
-      `x = ${fmtSignedInt(r1 + 2)} y x = ${fmtSignedInt(r2)}`
+      `x = ${fmtSignedInt(-r2)} ${conj} x = ${fmtSignedInt(-r1)}`,
+      `x = ${fmtSignedInt(r1)} ${conj} x = ${fmtSignedInt(-r2)}`,
+      `x = ${fmtSignedInt(-r1)} ${conj} x = ${fmtSignedInt(r2)}`,
+      `x = ${fmtSignedInt(r1 + 1)} ${conj} x = ${fmtSignedInt(r2 + 1)}`,
+      `x = ${fmtSignedInt(r1 - 1)} ${conj} x = ${fmtSignedInt(r2 + 1)}`,
+      `x = ${fmtSignedInt(r1 + 2)} ${conj} x = ${fmtSignedInt(r2)}`
     ]);
     return {
       category: 'e2_ecuaciones',
       tier,
-      badge: `Ecuación 2º grado · ${tierLabel(tier)}`,
-      title: 'Resuelve la ecuación de 2º grado:',
+      badge: `${tr('Ecuación 2º grado', 'Quadratic equation')} · ${tierLabel(tier)}`,
+      title: tr('Resuelve la ecuación de 2º grado:', 'Solve the quadratic equation:'),
       promptHTML: `<div class="expr-box expr-sm">${poly} = 0</div>`,
       promptText: `${poly} = 0`,
       options,
       correctIndex,
       correctText: correct,
-      explanation: `Aplicando la fórmula cuadrática (o factorizando ${fmtFactor(r1)}${fmtFactor(r2)} = 0): ${correct}.`
+      explanation: tr(
+        `Aplicando la fórmula cuadrática (o factorizando ${fmtFactor(r1)}${fmtFactor(r2)} = 0): ${correct}.`,
+        `Using the quadratic formula (or factoring ${fmtFactor(r1)}${fmtFactor(r2)} = 0): ${correct}.`
+      )
     };
   }
 
@@ -733,14 +812,17 @@
     return {
       category: 'e2_sistemas',
       tier,
-      badge: `Sistemas 2×2 · ${tierLabel(tier)}`,
-      title: 'Resuelve el sistema de ecuaciones:',
+      badge: `${tr('Sistemas 2×2', '2×2 Linear systems')} · ${tierLabel(tier)}`,
+      title: tr('Resuelve el sistema de ecuaciones:', 'Solve the system of equations:'),
       promptHTML: systemHTML(eq1, eq2),
       promptText: `{ ${eq1} ; ${eq2} }`,
       options,
       correctIndex,
       correctText: correct,
-      explanation: `Comprobamos: ${a1}·(${x}) + (${b1})·(${y}) = ${c1} y ${a2}·(${x}) + (${b2})·(${y}) = ${c2} → ${correct}.`
+      explanation: tr(
+        `Comprobamos: ${a1}·(${x}) + (${b1})·(${y}) = ${c1} y ${a2}·(${x}) + (${b2})·(${y}) = ${c2} → ${correct}.`,
+        `Check: ${a1}·(${x}) + (${b1})·(${y}) = ${c1} and ${a2}·(${x}) + (${b2})·(${y}) = ${c2} → ${correct}.`
+      )
     };
   }
 
@@ -752,9 +834,9 @@
       : [[4, 9, 6, 6], [6, 8, 4, 12], [5, 12, 6, 10], [8, 9, 6, 12], [4, 15, 10, 6]];
     const [w1, t1, w2, ans] = pick(pairs);
     const scenario = pick([
-      { subj: 'obreros', verb: 'tardan', unit: 'días' },
-      { subj: 'grifos iguales', verb: 'llenan un depósito en', unit: 'horas' },
-      { subj: 'máquinas', verb: 'hacen un pedido en', unit: 'horas' }
+      { subj: tr('obreros', 'workers'), verb: tr('tardan', 'take'), unit: tr('días', 'days') },
+      { subj: tr('grifos iguales', 'identical taps'), verb: tr('llenan un depósito en', 'fill a tank in'), unit: tr('horas', 'hours') },
+      { subj: tr('máquinas', 'machines'), verb: tr('hacen un pedido en', 'complete an order in'), unit: tr('horas', 'hours') }
     ]);
     const directWrong = Math.round((t1 * w2) / w1);
     const { options, correctIndex } = buildNumericOptions(ans, [
@@ -765,14 +847,20 @@
     return {
       category: 'e2_proporcionalidad',
       tier,
-      badge: `Proporcionalidad inversa · ${tierLabel(tier)}`,
-      title: 'Resuelve (proporcionalidad inversa):',
-      promptHTML: `<div class="prompt-text-box">Si <strong>${w1} ${scenario.subj}</strong> ${scenario.verb} <strong>${t1} ${scenario.unit}</strong>, ¿cuánto tardarán <strong>${w2} ${scenario.subj}</strong>?</div>`,
-      promptText: `${w1} tardan ${t1}, ¿${w2}?`,
+      badge: `${tr('Proporcionalidad inversa', 'Inverse proportionality')} · ${tierLabel(tier)}`,
+      title: tr('Resuelve (proporcionalidad inversa):', 'Solve (inverse proportionality):'),
+      promptHTML: tr(
+        `<div class="prompt-text-box">Si <strong>${w1} ${scenario.subj}</strong> ${scenario.verb} <strong>${t1} ${scenario.unit}</strong>, ¿cuánto tardarán <strong>${w2} ${scenario.subj}</strong>?</div>`,
+        `<div class="prompt-text-box">If <strong>${w1} ${scenario.subj}</strong> ${scenario.verb} <strong>${t1} ${scenario.unit}</strong>, how long will <strong>${w2} ${scenario.subj}</strong> take?</div>`
+      ),
+      promptText: tr(`${w1} tardan ${t1}, ¿${w2}?`, `${w1} take ${t1}, how long for ${w2}?`),
       options: opts,
       correctIndex,
       correctText: `${ans} ${scenario.unit}`,
-      explanation: `Es inversa (a más ${scenario.subj}, menos tiempo): ${w1} × ${t1} = ${w2} × x → x = ${w1 * t1} : ${w2} = ${ans} ${scenario.unit}.`
+      explanation: tr(
+        `Es inversa (a más ${scenario.subj}, menos tiempo): ${w1} × ${t1} = ${w2} × x → x = ${w1 * t1} : ${w2} = ${ans} ${scenario.unit}.`,
+        `Inverse proportion (more ${scenario.subj}, less time): ${w1} × ${t1} = ${w2} × x → x = ${w1 * t1} ÷ ${w2} = ${ans} ${scenario.unit}.`
+      )
     };
   }
 
@@ -789,10 +877,10 @@
       return {
         category: 'e2_pitagorasTales',
         tier,
-        badge: `Teorema de Pitágoras · ${tierLabel(tier)}`,
-        title: 'Halla el cateto desconocido:',
-        promptHTML: `<div class="expr-box expr-sm">Hipotenusa = ${c} cm · Un cateto = ${a} cm</div>`,
-        promptText: `Cateto con h=${c} y a=${a}`,
+        badge: `${tr('Teorema de Pitágoras', 'Pythagorean theorem')} · ${tierLabel(tier)}`,
+        title: tr('Halla el cateto desconocido:', 'Find the unknown leg:'),
+        promptHTML: `<div class="expr-box expr-sm">${tr(`Hipotenusa = ${c} cm · Un cateto = ${a} cm`, `Hypotenuse = ${c} cm · One leg = ${a} cm`)}</div>`,
+        promptText: tr(`Cateto con h=${c} y a=${a}`, `Leg with c=${c} and a=${a}`),
         options: opts,
         correctIndex,
         correctText: `${b} cm`,
@@ -813,14 +901,20 @@
       return {
         category: 'e2_pitagorasTales',
         tier,
-        badge: `Semejanza (áreas) · ${tierLabel(tier)}`,
-        title: 'Figuras semejantes:',
-        promptHTML: `<div class="prompt-text-box">Dos figuras son semejantes con razón <strong>k = ${k}</strong>. Si la pequeña tiene área <strong>${area1} cm²</strong>, ¿área de la grande?</div>`,
-        promptText: `Área semejante k=${k}, A1=${area1}`,
+        badge: `${tr('Semejanza (áreas)', 'Similarity (areas)')} · ${tierLabel(tier)}`,
+        title: tr('Figuras semejantes:', 'Similar figures:'),
+        promptHTML: tr(
+          `<div class="prompt-text-box">Dos figuras son semejantes con razón <strong>k = ${k}</strong>. Si la pequeña tiene área <strong>${area1} cm²</strong>, ¿área de la grande?</div>`,
+          `<div class="prompt-text-box">Two figures are similar with scale factor <strong>k = ${k}</strong>. If the smaller has area <strong>${area1} cm²</strong>, what is the area of the larger?</div>`
+        ),
+        promptText: tr(`Área semejante k=${k}, A1=${area1}`, `Similar area k=${k}, A1=${area1}`),
         options: opts,
         correctIndex,
         correctText: `${ans} cm²`,
-        explanation: `Las áreas se multiplican por k² = ${k}² = ${k * k}: ${area1} × ${k * k} = ${ans} cm².`
+        explanation: tr(
+          `Las áreas se multiplican por k² = ${k}² = ${k * k}: ${area1} × ${k * k} = ${ans} cm².`,
+          `Areas scale by k² = ${k}² = ${k * k}: ${area1} × ${k * k} = ${ans} cm².`
+        )
       };
     }
 
@@ -836,14 +930,17 @@
     return {
       category: 'e2_pitagorasTales',
       tier,
-      badge: `Teorema de Tales · ${tierLabel(tier)}`,
-      title: 'Halla el segmento proporcional (Tales):',
+      badge: `${tr('Teorema de Tales', "Thales' theorem")} · ${tierLabel(tier)}`,
+      title: tr('Halla el segmento proporcional (Tales):', "Find the proportional segment (Thales' theorem):"),
       promptHTML: `<div class="expr-box frac-expr">${rawFracHTML(s1, s2)} <span class="op-sym">=</span> <span class="frac"><span class="num">${big1}</span><span class="den">x</span></span></div>`,
       promptText: `${s1}/${s2} = ${big1}/x`,
       options: opts,
       correctIndex,
       correctText: `${ans} cm`,
-      explanation: `Razón k = ${big1}/${s1} = ${k} → x = ${s2} × ${k} = ${ans} cm.`
+      explanation: tr(
+        `Razón k = ${big1}/${s1} = ${k} → x = ${s2} × ${k} = ${ans} cm.`,
+        `Scale factor k = ${big1}/${s1} = ${k} → x = ${s2} × ${k} = ${ans} cm.`
+      )
     };
   }
 
@@ -860,14 +957,17 @@
         return {
           category: 'e2_funcionesLineales',
           tier,
-          badge: `Función lineal · ${tierLabel(tier)}`,
-          title: '¿Cuál es la PENDIENTE (m) de la recta?',
+          badge: `${tr('Función lineal', 'Linear function')} · ${tierLabel(tier)}`,
+          title: tr('¿Cuál es la PENDIENTE (m) de la recta?', 'What is the SLOPE (m) of the line?'),
           promptHTML: `<div class="expr-box">${expr}</div>`,
-          promptText: `Pendiente de ${expr}`,
+          promptText: tr(`Pendiente de ${expr}`, `Slope of ${expr}`),
           options,
           correctIndex,
           correctText: fmtSignedInt(m),
-          explanation: `En y = mx + n, la pendiente es el coeficiente de x: m = ${fmtSignedInt(m)}.`
+          explanation: tr(
+            `En y = mx + n, la pendiente es el coeficiente de x: m = ${fmtSignedInt(m)}.`,
+            `In y = mx + b, the slope is the coefficient of x: m = ${fmtSignedInt(m)}.`
+          )
         };
       }
       const xVal = randInt(-3, 4) || 2;
@@ -878,10 +978,10 @@
       return {
         category: 'e2_funcionesLineales',
         tier,
-        badge: `Función lineal · ${tierLabel(tier)}`,
-        title: `Calcula f(${fmtSignedInt(xVal)}):`,
+        badge: `${tr('Función lineal', 'Linear function')} · ${tierLabel(tier)}`,
+        title: `${tr('Calcula', 'Evaluate')} f(${fmtSignedInt(xVal)}):`,
         promptHTML: `<div class="expr-box">${expr}</div>`,
-        promptText: `f(${xVal}) para ${expr}`,
+        promptText: tr(`f(${xVal}) para ${expr}`, `f(${xVal}) for ${expr}`),
         options,
         correctIndex,
         correctText: fmtSignedInt(ans),
@@ -900,10 +1000,10 @@
     return {
       category: 'e2_funcionesLineales',
       tier,
-      badge: `Pendiente entre puntos · ${tierLabel(tier)}`,
-      title: 'Halla la pendiente de la recta que pasa por A y B:',
-      promptHTML: `<div class="expr-box expr-sm">A(${fmtSignedInt(x1)}, ${fmtSignedInt(y1)}) y B(${fmtSignedInt(x2)}, ${fmtSignedInt(y2)})</div>`,
-      promptText: `Pendiente entre (${x1},${y1}) y (${x2},${y2})`,
+      badge: `${tr('Pendiente entre puntos', 'Slope between points')} · ${tierLabel(tier)}`,
+      title: tr('Halla la pendiente de la recta que pasa por A y B:', 'Find the slope of the line through A and B:'),
+      promptHTML: `<div class="expr-box expr-sm">A(${fmtSignedInt(x1)}, ${fmtSignedInt(y1)}) ${tr('y', 'and')} B(${fmtSignedInt(x2)}, ${fmtSignedInt(y2)})</div>`,
+      promptText: tr(`Pendiente entre (${x1},${y1}) y (${x2},${y2})`, `Slope between (${x1},${y1}) and (${x2},${y2})`),
       options,
       correctIndex,
       correctText: fmtSignedInt(m),
@@ -933,8 +1033,8 @@
       return {
         category: 'e3_radicales',
         tier,
-        badge: `Extraer factores · ${tierLabel(tier)}`,
-        title: 'Simplifica el radical extrayendo factores:',
+        badge: `${tr('Extraer factores', 'Simplifying radicals')} · ${tierLabel(tier)}`,
+        title: tr('Simplifica el radical extrayendo factores:', 'Simplify the radical by factoring out squares:'),
         promptHTML: `<div class="expr-box">${sqrtHTML(rad)}</div>`,
         promptText: `√${rad}`,
         options,
@@ -965,14 +1065,17 @@
       return {
         category: 'e3_radicales',
         tier,
-        badge: `Operar radicales · ${tierLabel(tier)}`,
-        title: 'Opera los radicales semejantes:',
+        badge: `${tr('Operar radicales', 'Operating with radicals')} · ${tierLabel(tier)}`,
+        title: tr('Opera los radicales semejantes:', 'Combine the like radicals:'),
         promptHTML: `<div class="expr-box">${fmtRadTerm(a, k).html} <span class="op-sym">${isAdd ? '+' : '−'}</span> ${fmtRadTerm(b, k).html}</div>`,
         promptText: `${a}√${k} ${isAdd ? '+' : '-'} ${b}√${k}`,
         options,
         correctIndex,
         correctText: ansObj.text,
-        explanation: `Son radicales semejantes: (${a} ${isAdd ? '+' : '−'} ${b})√${k} = ${ansObj.text}.`
+        explanation: tr(
+          `Son radicales semejantes: (${a} ${isAdd ? '+' : '−'} ${b})√${k} = ${ansObj.text}.`,
+          `They are like radicals: (${a} ${isAdd ? '+' : '−'} ${b})√${k} = ${ansObj.text}.`
+        )
       };
     }
 
@@ -994,8 +1097,8 @@
     return {
       category: 'e3_radicales',
       tier,
-      badge: `Exponente fraccionario · ${tierLabel(tier)}`,
-      title: 'Calcula el valor exacto:',
+      badge: `${tr('Exponente fraccionario', 'Fractional exponents')} · ${tierLabel(tier)}`,
+      title: tr('Calcula el valor exacto:', 'Calculate the exact value:'),
       promptHTML: `<div class="expr-box"><span class="inline-expr">${item.base}<sup class="sup-frac">${item.num}/${item.den}</sup></span></div>`,
       promptText: `${item.base}^(${item.num}/${item.den})`,
       options,
@@ -1023,14 +1126,20 @@
       return {
         category: 'e3_polinomiosRuffini',
         tier,
-        badge: `Teorema del resto · ${tierLabel(tier)}`,
-        title: `Halla el RESTO al dividir P(x) entre ${divStr}:`,
+        badge: `${tr('Teorema del resto', 'Remainder theorem')} · ${tierLabel(tier)}`,
+        title: tr(
+          `Halla el RESTO al dividir P(x) entre ${divStr}:`,
+          `Find the REMAINDER when dividing P(x) by ${divStr}:`
+        ),
         promptHTML: `<div class="expr-box expr-sm">P(x) = ${poly}</div>`,
-        promptText: `Resto de (${poly}) : ${divStr}`,
+        promptText: tr(`Resto de (${poly}) : ${divStr}`, `Remainder of (${poly}) ÷ ${divStr}`),
         options,
         correctIndex,
         correctText: fmtSignedInt(rem),
-        explanation: `Por el teorema del resto, R = P(${fmtSignedInt(a)}) = ${c2}·(${a})² ${c1 >= 0 ? '+' : '−'} ${Math.abs(c1)}·(${a}) ${c0 >= 0 ? '+' : '−'} ${Math.abs(c0)} = ${fmtSignedInt(rem)}.`
+        explanation: tr(
+          `Por el teorema del resto, R = P(${fmtSignedInt(a)}) = ${c2}·(${a})² ${c1 >= 0 ? '+' : '−'} ${Math.abs(c1)}·(${a}) ${c0 >= 0 ? '+' : '−'} ${Math.abs(c0)} = ${fmtSignedInt(rem)}.`,
+          `By the remainder theorem, R = P(${fmtSignedInt(a)}) = ${c2}·(${a})² ${c1 >= 0 ? '+' : '−'} ${Math.abs(c1)}·(${a}) ${c0 >= 0 ? '+' : '−'} ${Math.abs(c0)} = ${fmtSignedInt(rem)}.`
+        )
       };
     }
 
@@ -1057,14 +1166,17 @@
     return {
       category: 'e3_polinomiosRuffini',
       tier,
-      badge: `Factorización · ${tierLabel(tier)}`,
-      title: 'Factoriza el polinomio:',
+      badge: `${tr('Factorización', 'Factoring')} · ${tierLabel(tier)}`,
+      title: tr('Factoriza el polinomio:', 'Factor the polynomial:'),
       promptHTML: `<div class="expr-box expr-sm">${poly}</div>`,
-      promptText: `Factoriza ${poly}`,
+      promptText: tr(`Factoriza ${poly}`, `Factor ${poly}`),
       options,
       correctIndex,
       correctText: correct,
-      explanation: `Las raíces son ${fmtSignedInt(r1)} y ${fmtSignedInt(r2)} (suman ${fmtSignedInt(-b)} y multiplican ${fmtSignedInt(c)}) → ${correct}.`
+      explanation: tr(
+        `Las raíces son ${fmtSignedInt(r1)} y ${fmtSignedInt(r2)} (suman ${fmtSignedInt(-b)} y multiplican ${fmtSignedInt(c)}) → ${correct}.`,
+        `The roots are ${fmtSignedInt(r1)} and ${fmtSignedInt(r2)} (sum = ${fmtSignedInt(-b)}, product = ${fmtSignedInt(c)}) → ${correct}.`
+      )
     };
   }
 
@@ -1074,40 +1186,55 @@
     if (tier === 2 && Math.random() < 0.5) {
       // Número de soluciones reales mediante el discriminante Δ = b² - 4ac
       const type = pick(['two', 'one', 'none']);
+      const optTwo = tr('2 soluciones reales', '2 real solutions');
+      const optOne = tr('1 solución doble', '1 repeated real solution');
+      const optNone = tr('Ninguna solución real', 'No real solutions');
+      const optInf = tr('Infinitas soluciones', 'Infinitely many solutions');
       let a = 1, b, c, ansText, expl;
       if (type === 'two') {
         b = randInt(4, 7);
         c = randInt(1, 3);
-        ansText = '2 soluciones reales';
-        expl = `Δ = ${b}² − 4·1·${c} = ${b * b - 4 * c} > 0 → 2 soluciones reales distintas.`;
+        ansText = optTwo;
+        expl = tr(
+          `Δ = ${b}² − 4·1·${c} = ${b * b - 4 * c} > 0 → 2 soluciones reales distintas.`,
+          `Δ = ${b}² − 4·1·${c} = ${b * b - 4 * c} > 0 → 2 distinct real solutions.`
+        );
       } else if (type === 'one') {
         const k = randInt(2, 6);
         b = 2 * k;
         c = k * k;
-        ansText = '1 solución doble';
-        expl = `Δ = ${b}² − 4·1·${c} = 0 → 1 solución real doble.`;
+        ansText = optOne;
+        expl = tr(
+          `Δ = ${b}² − 4·1·${c} = 0 → 1 solución real doble.`,
+          `Δ = ${b}² − 4·1·${c} = 0 → 1 repeated real solution.`
+        );
       } else {
         b = randInt(1, 3);
         c = randInt(4, 9);
-        ansText = 'Ninguna solución real';
-        expl = `Δ = ${b}² − 4·1·${c} = ${b * b - 4 * c} < 0 → ninguna solución real.`;
+        ansText = optNone;
+        expl = tr(
+          `Δ = ${b}² − 4·1·${c} = ${b * b - 4 * c} < 0 → ninguna solución real.`,
+          `Δ = ${b}² − 4·1·${c} = ${b * b - 4 * c} < 0 → no real solutions.`
+        );
       }
       const poly = formatPoly([a, b, c]);
-      const all = ['2 soluciones reales', '1 solución doble', 'Ninguna solución real', 'Infinitas soluciones'];
+      const all = [optTwo, optOne, optNone, optInf];
       const { options, correctIndex } = buildChoiceOptions(ansText, all.filter(x => x !== ansText));
       return {
         category: 'e3_ecuaciones2',
         tier,
-        badge: `Discriminante (Δ) · ${tierLabel(tier)}`,
-        title: '¿Cuántas soluciones reales tiene?',
+        badge: `${tr('Discriminante (Δ)', 'Discriminant (Δ)')} · ${tierLabel(tier)}`,
+        title: tr('¿Cuántas soluciones reales tiene?', 'How many real solutions does it have?'),
         promptHTML: `<div class="expr-box expr-sm">${poly} = 0</div>`,
-        promptText: `Nº soluciones de ${poly} = 0`,
+        promptText: tr(`Nº soluciones de ${poly} = 0`, `Number of solutions of ${poly} = 0`),
         options,
         correctIndex,
         correctText: ansText,
         explanation: expl
       };
     }
+
+    const conj = tr('y', 'and');
 
     if (tier === 4 && Math.random() < 0.5) {
       // Ecuación bicuadrada sencilla: x⁴ - (p²+q²)x² + p²q² = 0
@@ -1116,24 +1243,27 @@
       const b = -(p * p + q * q);
       const c = p * p * q * q;
       const poly = `x⁴ − ${Math.abs(b)}x² + ${c}`;
-      const correct = `±${p} y ±${q}`;
+      const correct = `±${p} ${conj} ±${q}`;
       const { options, correctIndex } = buildChoiceOptions(correct, [
-        `±${p * p} y ±${q * q}`,
-        `Solo ${p} y ${q}`,
-        `±${p} y ±${q + 1}`,
-        `±${p + 1} y ±${q}`
+        `±${p * p} ${conj} ±${q * q}`,
+        tr(`Solo ${p} y ${q}`, `Only ${p} and ${q}`),
+        `±${p} ${conj} ±${q + 1}`,
+        `±${p + 1} ${conj} ±${q}`
       ]);
       return {
         category: 'e3_ecuaciones2',
         tier,
-        badge: `Ecuación bicuadrada · ${tierLabel(tier)}`,
-        title: 'Resuelve la ecuación bicuadrada (z = x²):',
+        badge: `${tr('Ecuación bicuadrada', 'Biquadratic equation')} · ${tierLabel(tier)}`,
+        title: tr('Resuelve la ecuación bicuadrada (z = x²):', 'Solve the biquadratic equation (z = x²):'),
         promptHTML: `<div class="expr-box expr-sm">${poly} = 0</div>`,
         promptText: `${poly} = 0`,
         options,
         correctIndex,
         correctText: correct,
-        explanation: `Con z = x²: z² − ${Math.abs(b)}z + ${c} = 0 → z = ${p * p}, ${q * q} → x = ${correct}.`
+        explanation: tr(
+          `Con z = x²: z² − ${Math.abs(b)}z + ${c} = 0 → z = ${p * p}, ${q * q} → x = ${correct}.`,
+          `Let z = x²: z² − ${Math.abs(b)}z + ${c} = 0 → z = ${p * p}, ${q * q} → x = ${correct}.`
+        )
       };
     }
 
@@ -1147,26 +1277,29 @@
     const b = -a * (r1 + r2);
     const c = a * r1 * r2;
     const poly = formatPoly([a, b, c]);
-    const correct = `x = ${fmtSignedInt(r1)} y x = ${fmtSignedInt(r2)}`;
+    const correct = `x = ${fmtSignedInt(r1)} ${conj} x = ${fmtSignedInt(r2)}`;
     const { options, correctIndex } = buildChoiceOptions(correct, [
-      `x = ${fmtSignedInt(-r2)} y x = ${fmtSignedInt(-r1)}`,
-      `x = ${fmtSignedInt(r1)} y x = ${fmtSignedInt(-r2)}`,
-      `x = ${fmtSignedInt(-r1)} y x = ${fmtSignedInt(r2)}`,
-      `x = ${fmtSignedInt(r1 + 1)} y x = ${fmtSignedInt(r2 - 1)}`,
-      `x = ${fmtSignedInt(r1 - 1)} y x = ${fmtSignedInt(r2 + 1)}`,
-      `x = ${fmtSignedInt(r1 + 2)} y x = ${fmtSignedInt(r2)}`
+      `x = ${fmtSignedInt(-r2)} ${conj} x = ${fmtSignedInt(-r1)}`,
+      `x = ${fmtSignedInt(r1)} ${conj} x = ${fmtSignedInt(-r2)}`,
+      `x = ${fmtSignedInt(-r1)} ${conj} x = ${fmtSignedInt(r2)}`,
+      `x = ${fmtSignedInt(r1 + 1)} ${conj} x = ${fmtSignedInt(r2 - 1)}`,
+      `x = ${fmtSignedInt(r1 - 1)} ${conj} x = ${fmtSignedInt(r2 + 1)}`,
+      `x = ${fmtSignedInt(r1 + 2)} ${conj} x = ${fmtSignedInt(r2)}`
     ]);
     return {
       category: 'e3_ecuaciones2',
       tier,
-      badge: `Ecuaciones 2º grado · ${tierLabel(tier)}`,
-      title: 'Resuelve la ecuación:',
+      badge: `${tr('Ecuaciones 2º grado', 'Quadratic equations')} · ${tierLabel(tier)}`,
+      title: tr('Resuelve la ecuación:', 'Solve the equation:'),
       promptHTML: `<div class="expr-box expr-sm">${poly} = 0</div>`,
       promptText: `${poly} = 0`,
       options,
       correctIndex,
       correctText: correct,
-      explanation: `Resolviendo ${poly} = 0 obtenemos ${correct}.`
+      explanation: tr(
+        `Resolviendo ${poly} = 0 obtenemos ${correct}.`,
+        `Solving ${poly} = 0 gives ${correct}.`
+      )
     };
   }
 
@@ -1198,14 +1331,17 @@
     return {
       category: 'e3_sistemas',
       tier,
-      badge: `Sistemas lineales · ${tierLabel(tier)}`,
-      title: 'Halla la solución (x, y) del sistema:',
+      badge: `${tr('Sistemas lineales', 'Linear systems')} · ${tierLabel(tier)}`,
+      title: tr('Halla la solución (x, y) del sistema:', 'Find the solution (x, y) of the system:'),
       promptHTML: systemHTML(eq1, eq2),
       promptText: `{ ${eq1} ; ${eq2} }`,
       options,
       correctIndex,
       correctText: correct,
-      explanation: `Al sustituir x = ${fmtSignedInt(x)}, y = ${fmtSignedInt(y)} se cumplen ambas ecuaciones.`
+      explanation: tr(
+        `Al sustituir x = ${fmtSignedInt(x)}, y = ${fmtSignedInt(y)} se cumplen ambas ecuaciones.`,
+        `Substituting x = ${fmtSignedInt(x)}, y = ${fmtSignedInt(y)} satisfies both equations.`
+      )
     };
   }
 
@@ -1228,10 +1364,13 @@
         return {
           category: 'e3_progresiones',
           tier,
-          badge: `Progresión aritmética · ${tierLabel(tier)}`,
-          title: `Calcula la suma de los ${nSmall} primeros términos (S${nSmall}):`,
+          badge: `${tr('Progresión aritmética', 'Arithmetic sequence')} · ${tierLabel(tier)}`,
+          title: tr(
+            `Calcula la suma de los ${nSmall} primeros términos (S${nSmall}):`,
+            `Find the sum of the first ${nSmall} terms (S${nSmall}):`
+          ),
           promptHTML: `<div class="expr-box expr-sm">a₁ = ${a1}, d = ${fmtSignedInt(d)}</div>`,
-          promptText: `Suma S_${nSmall} con a1=${a1}, d=${d}`,
+          promptText: tr(`Suma S_${nSmall} con a1=${a1}, d=${d}`, `Sum S_${nSmall} with a1=${a1}, d=${d}`),
           options,
           correctIndex,
           correctText: fmtSignedInt(ans),
@@ -1245,10 +1384,10 @@
       return {
         category: 'e3_progresiones',
         tier,
-        badge: `Progresión aritmética · ${tierLabel(tier)}`,
-        title: `Calcula el término a${n}:`,
-        promptHTML: `<div class="expr-box expr-sm">a₁ = ${a1}, diferencia d = ${fmtSignedInt(d)}</div>`,
-        promptText: `a_${n} con a1=${a1}, d=${d}`,
+        badge: `${tr('Progresión aritmética', 'Arithmetic sequence')} · ${tierLabel(tier)}`,
+        title: tr(`Calcula el término a${n}:`, `Find the term a${n}:`),
+        promptHTML: `<div class="expr-box expr-sm">a₁ = ${a1}, ${tr('diferencia', 'common difference')} d = ${fmtSignedInt(d)}</div>`,
+        promptText: tr(`a_${n} con a1=${a1}, d=${d}`, `a_${n} with a1=${a1}, d=${d}`),
         options,
         correctIndex,
         correctText: fmtSignedInt(ans),
@@ -1267,10 +1406,10 @@
     return {
       category: 'e3_progresiones',
       tier,
-      badge: `Progresión geométrica · ${tierLabel(tier)}`,
-      title: `Halla el término a${n} de la progresión geométrica:`,
-      promptHTML: `<div class="expr-box expr-sm">a₁ = ${a1}, razón r = ${fmtSignedInt(r)}</div>`,
-      promptText: `PG a_${n} con a1=${a1}, r=${r}`,
+      badge: `${tr('Progresión geométrica', 'Geometric sequence')} · ${tierLabel(tier)}`,
+      title: tr(`Halla el término a${n} de la progresión geométrica:`, `Find the term a${n} of the geometric sequence:`),
+      promptHTML: `<div class="expr-box expr-sm">a₁ = ${a1}, ${tr('razón', 'common ratio')} r = ${fmtSignedInt(r)}</div>`,
+      promptText: tr(`PG a_${n} con a1=${a1}, r=${r}`, `GS a_${n} with a1=${a1}, r=${r}`),
       options,
       correctIndex,
       correctText: fmtSignedInt(ans),
@@ -1299,10 +1438,10 @@
       return {
         category: 'e3_funciones',
         tier,
-        badge: `Parábolas (vértice) · ${tierLabel(tier)}`,
-        title: 'Halla el VÉRTICE de la parábola:',
+        badge: `${tr('Parábolas (vértice)', 'Parabolas (vertex)')} · ${tierLabel(tier)}`,
+        title: tr('Halla el VÉRTICE de la parábola:', 'Find the VERTEX of the parabola:'),
         promptHTML: `<div class="expr-box expr-sm">f(x) = ${poly}</div>`,
-        promptText: `Vértice de f(x) = ${poly}`,
+        promptText: tr(`Vértice de f(x) = ${poly}`, `Vertex of f(x) = ${poly}`),
         options,
         correctIndex,
         correctText: correct,
@@ -1329,14 +1468,17 @@
     return {
       category: 'e3_funciones',
       tier,
-      badge: `Ecuación de la recta · ${tierLabel(tier)}`,
-      title: 'Halla la ecuación de la recta que pasa por:',
-      promptHTML: `<div class="expr-box expr-sm">A(${fmtSignedInt(x1)}, ${fmtSignedInt(y1)}) y B(${fmtSignedInt(x2)}, ${fmtSignedInt(y2)})</div>`,
-      promptText: `Recta por (${x1},${y1}) y (${x2},${y2})`,
+      badge: `${tr('Ecuación de la recta', 'Equation of a line')} · ${tierLabel(tier)}`,
+      title: tr('Halla la ecuación de la recta que pasa por:', 'Find the equation of the line passing through:'),
+      promptHTML: `<div class="expr-box expr-sm">A(${fmtSignedInt(x1)}, ${fmtSignedInt(y1)}) ${tr('y', 'and')} B(${fmtSignedInt(x2)}, ${fmtSignedInt(y2)})</div>`,
+      promptText: tr(`Recta por (${x1},${y1}) y (${x2},${y2})`, `Line through (${x1},${y1}) and (${x2},${y2})`),
       options,
       correctIndex,
       correctText: correct,
-      explanation: `Pendiente m = (${y2} − (${y1})) / (${x2} − (${x1})) = ${fmtSignedInt(m)}. Con A: ${y1} = ${m}·(${x1}) + n → n = ${fmtSignedInt(n)} → ${correct}.`
+      explanation: tr(
+        `Pendiente m = (${y2} − (${y1})) / (${x2} − (${x1})) = ${fmtSignedInt(m)}. Con A: ${y1} = ${m}·(${x1}) + n → n = ${fmtSignedInt(n)} → ${correct}.`,
+        `Slope m = (${y2} − (${y1})) / (${x2} − (${x1})) = ${fmtSignedInt(m)}. Using A: ${y1} = ${m}·(${x1}) + b → b = ${fmtSignedInt(n)} → ${correct}.`
+      )
     };
   }
 
@@ -1356,14 +1498,17 @@
       return {
         category: 'e3_estadisticaProb',
         tier,
-        badge: `Estadística (media) · ${tierLabel(tier)}`,
-        title: 'Calcula la MEDIA aritmética:',
+        badge: `${tr('Estadística (media)', 'Statistics (mean)')} · ${tierLabel(tier)}`,
+        title: tr('Calcula la MEDIA aritmética:', 'Calculate the arithmetic MEAN:'),
         promptHTML: `<div class="expr-box expr-sm">{ ${data.join(', ')} }</div>`,
-        promptText: `Media de ${data.join(', ')}`,
+        promptText: tr(`Media de ${data.join(', ')}`, `Mean of ${data.join(', ')}`),
         options,
         correctIndex,
         correctText: String(mean),
-        explanation: `Suma = ${data.reduce((a, b) => a + b, 0)}; dividimos entre ${count} datos → media = ${mean}.`
+        explanation: tr(
+          `Suma = ${data.reduce((a, b) => a + b, 0)}; dividimos entre ${count} datos → media = ${mean}.`,
+          `Sum = ${data.reduce((a, b) => a + b, 0)}; divide by ${count} values → mean = ${mean}.`
+        )
       };
     }
 
@@ -1378,14 +1523,17 @@
       return {
         category: 'e3_estadisticaProb',
         tier,
-        badge: `Estadística (mediana) · ${tierLabel(tier)}`,
-        title: 'Halla la MEDIANA del conjunto:',
+        badge: `${tr('Estadística (mediana)', 'Statistics (median)')} · ${tierLabel(tier)}`,
+        title: tr('Halla la MEDIANA del conjunto:', 'Find the MEDIAN of the data set:'),
         promptHTML: `<div class="expr-box expr-sm">{ ${shown.join(', ')} }</div>`,
-        promptText: `Mediana de ${shown.join(', ')}`,
+        promptText: tr(`Mediana de ${shown.join(', ')}`, `Median of ${shown.join(', ')}`),
         options,
         correctIndex,
         correctText: String(med),
-        explanation: `Ordenamos de menor a mayor: ${sorted.join(', ')}. El valor central es ${med}.`
+        explanation: tr(
+          `Ordenamos de menor a mayor: ${sorted.join(', ')}. El valor central es ${med}.`,
+          `Sort in ascending order: ${sorted.join(', ')}. The middle value is ${med}.`
+        )
       };
     }
 
@@ -1404,14 +1552,23 @@
     return {
       category: 'e3_estadisticaProb',
       tier,
-      badge: `Probabilidad (Laplace) · ${tierLabel(tier)}`,
-      title: 'Calcula la probabilidad (simplificada):',
-      promptHTML: `<div class="prompt-text-box">Urna con <strong>${red} bolas rojas</strong>, <strong>${blue} azules</strong>${green ? ` y <strong>${green} verdes</strong>` : ''}. ¿P(sacar roja)?</div>`,
-      promptText: `P(roja) con ${red}R, ${blue}A${green ? `, ${green}V` : ''}`,
+      badge: `${tr('Probabilidad (Laplace)', 'Probability (Laplace)')} · ${tierLabel(tier)}`,
+      title: tr('Calcula la probabilidad (simplificada):', 'Calculate the probability (simplified):'),
+      promptHTML: tr(
+        `<div class="prompt-text-box">Urna con <strong>${red} bolas rojas</strong>, <strong>${blue} azules</strong>${green ? ` y <strong>${green} verdes</strong>` : ''}. ¿P(sacar roja)?</div>`,
+        `<div class="prompt-text-box">An urn has <strong>${red} red balls</strong>, <strong>${blue} blue</strong>${green ? ` and <strong>${green} green</strong>` : ''}. What is P(drawing red)?</div>`
+      ),
+      promptText: tr(
+        `P(roja) con ${red}R, ${blue}A${green ? `, ${green}V` : ''}`,
+        `P(red) with ${red}R, ${blue}B${green ? `, ${green}G` : ''}`
+      ),
       options,
       correctIndex,
       correctText: fracToText(simplified),
-      explanation: `Regla de Laplace: favorables / posibles = ${fav}/${total}${fav !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`
+      explanation: tr(
+        `Regla de Laplace: favorables / posibles = ${fav}/${total}${fav !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`,
+        `Laplace's rule: favorable / total = ${fav}/${total}${fav !== simplified.n ? ' = ' + fracToText(simplified) : ''}.`
+      )
     };
   }
 
@@ -1450,14 +1607,17 @@
       return {
         category: 'e4_logaritmosRadicales',
         tier,
-        badge: `Logaritmos · ${tierLabel(tier)}`,
-        title: 'Calcula el logaritmo:',
+        badge: `${tr('Logaritmos', 'Logarithms')} · ${tierLabel(tier)}`,
+        title: tr('Calcula el logaritmo:', 'Evaluate the logarithm:'),
         promptHTML: `<div class="expr-box frac-expr"><span class="inline-expr">log<sub>${item.b}</sub></span>(${argHTML})</div>`,
         promptText: `log_${item.b}(${argText})`,
         options,
         correctIndex,
         correctText: fmtSignedInt(item.e),
-        explanation: `Buscamos el exponente al que elevar ${item.b} para obtener ${argText}: ${item.b}${toSuperscript(item.e)} = ${argText} → ${fmtSignedInt(item.e)}.`
+        explanation: tr(
+          `Buscamos el exponente al que elevar ${item.b} para obtener ${argText}: ${item.b}${toSuperscript(item.e)} = ${argText} → ${fmtSignedInt(item.e)}.`,
+          `Find the exponent to raise ${item.b} to get ${argText}: ${item.b}${toSuperscript(item.e)} = ${argText} → ${fmtSignedInt(item.e)}.`
+        )
       };
     }
 
@@ -1480,14 +1640,17 @@
       return {
         category: 'e4_logaritmosRadicales',
         tier,
-        badge: `Intervalos · ${tierLabel(tier)}`,
-        title: 'Expresa en forma de intervalo:',
+        badge: `${tr('Intervalos', 'Intervals')} · ${tierLabel(tier)}`,
+        title: tr('Expresa en forma de intervalo:', 'Write in interval notation:'),
         promptHTML: `<div class="expr-box expr-sm">{ x ∈ ℝ : ${fmtSignedInt(a)} ${symL} x ${symR} ${fmtSignedInt(b)} }</div>`,
         promptText: `${a} ${symL} x ${symR} ${b}`,
         options,
         correctIndex,
         correctText: correct,
-        explanation: `≤ / ≥ corresponden a corchete [ ] (incluido) y < / > a paréntesis ( ) (no incluido) → ${correct}.`
+        explanation: tr(
+          `≤ / ≥ corresponden a corchete [ ] (incluido) y < / > a paréntesis ( ) (no incluido) → ${correct}.`,
+          `≤ / ≥ use square brackets [ ] (included) and < / > use parentheses ( ) (excluded) → ${correct}.`
+        )
       };
     }
 
@@ -1511,14 +1674,17 @@
     return {
       category: 'e4_logaritmosRadicales',
       tier,
-      badge: `Racionalización · ${tierLabel(tier)}`,
-      title: 'Racionaliza y simplifica:',
+      badge: `${tr('Racionalización', 'Rationalizing denominators')} · ${tierLabel(tier)}`,
+      title: tr('Racionaliza y simplifica:', 'Rationalize the denominator and simplify:'),
       promptHTML: `<div class="expr-box frac-expr"><span class="frac"><span class="num">${k}</span><span class="den">${sqrtHTML(a)}</span></span></div>`,
       promptText: `${k} / √${a}`,
       options,
       correctIndex,
       correctText: ansObj.text,
-      explanation: `Multiplicamos numerador y denominador por √${a}: (${k}√${a}) / ${a} = ${ansObj.text}.`
+      explanation: tr(
+        `Multiplicamos numerador y denominador por √${a}: (${k}√${a}) / ${a} = ${ansObj.text}.`,
+        `Multiply numerator and denominator by √${a}: (${k}√${a}) / ${a} = ${ansObj.text}.`
+      )
     };
   }
 
@@ -1537,14 +1703,17 @@
       return {
         category: 'e4_polinomiosFracc',
         tier,
-        badge: `Fracciones algebraicas · ${tierLabel(tier)}`,
-        title: 'Simplifica la fracción algebraica:',
+        badge: `${tr('Fracciones algebraicas', 'Algebraic fractions')} · ${tierLabel(tier)}`,
+        title: tr('Simplifica la fracción algebraica:', 'Simplify the algebraic fraction:'),
         promptHTML: `<div class="expr-box frac-expr"><span class="frac"><span class="num">x² − ${a * a}</span><span class="den">${denStr}</span></span></div>`,
         promptText: `(x² - ${a * a}) / (${denStr})`,
         options,
         correctIndex,
         correctText: ans,
-        explanation: `x² − ${a * a} = (x + ${a})(x − ${a}). Al simplificar (${denStr}) queda ${ans}.`
+        explanation: tr(
+          `x² − ${a * a} = (x + ${a})(x − ${a}). Al simplificar (${denStr}) queda ${ans}.`,
+          `x² − ${a * a} = (x + ${a})(x − ${a}). Canceling (${denStr}) leaves ${ans}.`
+        )
       };
     }
 
@@ -1569,14 +1738,17 @@
     return {
       category: 'e4_polinomiosFracc',
       tier,
-      badge: `Fracciones algebraicas · ${tierLabel(tier)}`,
-      title: 'Factoriza el numerador y simplifica:',
+      badge: `${tr('Fracciones algebraicas', 'Algebraic fractions')} · ${tierLabel(tier)}`,
+      title: tr('Factoriza el numerador y simplifica:', 'Factor the numerator and simplify:'),
       promptHTML: `<div class="expr-box frac-expr"><span class="frac"><span class="num">${numPoly}</span><span class="den">${denStr}</span></span></div>`,
       promptText: `(${numPoly}) / (${denStr})`,
       options,
       correctIndex,
       correctText: ans,
-      explanation: `${numPoly} = ${fmtFactor(r1)}${fmtFactor(r2)}. Cancelamos (${denStr}) y queda ${ans}.`
+      explanation: tr(
+        `${numPoly} = ${fmtFactor(r1)}${fmtFactor(r2)}. Cancelamos (${denStr}) y queda ${ans}.`,
+        `${numPoly} = ${fmtFactor(r1)}${fmtFactor(r2)}. Cancel (${denStr}) to get ${ans}.`
+      )
     };
   }
 
@@ -1614,14 +1786,17 @@
       return {
         category: 'e4_ecuacionesInecuaciones',
         tier,
-        badge: `Inecuaciones · ${tierLabel(tier)}`,
-        title: 'Resuelve la inecuación:',
+        badge: `${tr('Inecuaciones', 'Inequalities')} · ${tierLabel(tier)}`,
+        title: tr('Resuelve la inecuación:', 'Solve the inequality:'),
         promptHTML: `<div class="expr-box expr-sm">${eq}</div>`,
         promptText: eq,
         options,
         correctIndex,
         correctText: correct,
-        explanation: `${a}x ${sym} ${rhs - b}${flipped ? ' (al dividir entre un negativo se invierte la desigualdad)' : ''} → solución: ${correct}.`
+        explanation: tr(
+          `${a}x ${sym} ${rhs - b}${flipped ? ' (al dividir entre un negativo se invierte la desigualdad)' : ''} → solución: ${correct}.`,
+          `${a}x ${sym} ${rhs - b}${flipped ? ' (dividing by a negative flips the inequality sign)' : ''} → solution: ${correct}.`
+        )
       };
     }
 
@@ -1638,14 +1813,17 @@
       return {
         category: 'e4_ecuacionesInecuaciones',
         tier,
-        badge: `Ecuación exponencial · ${tierLabel(tier)}`,
-        title: 'Resuelve la ecuación exponencial:',
+        badge: `${tr('Ecuación exponencial', 'Exponential equation')} · ${tierLabel(tier)}`,
+        title: tr('Resuelve la ecuación exponencial:', 'Solve the exponential equation:'),
         promptHTML: `<div class="expr-box"><span class="inline-expr">${base}<sup>${expStr}</sup> = ${rhs}</span></div>`,
         promptText: `${base}^(${expStr}) = ${rhs}`,
         options,
         correctIndex,
         correctText: fmtSignedInt(x),
-        explanation: `Como ${rhs} = ${base}${toSuperscript(k)}, igualamos exponentes: ${expStr} = ${k} → x = ${fmtSignedInt(x)}.`
+        explanation: tr(
+          `Como ${rhs} = ${base}${toSuperscript(k)}, igualamos exponentes: ${expStr} = ${k} → x = ${fmtSignedInt(x)}.`,
+          `Since ${rhs} = ${base}${toSuperscript(k)}, equate exponents: ${expStr} = ${k} → x = ${fmtSignedInt(x)}.`
+        )
       };
     }
 
@@ -1661,14 +1839,17 @@
       return {
         category: 'e4_ecuacionesInecuaciones',
         tier,
-        badge: `Ecuación con radicales · ${tierLabel(tier)}`,
-        title: 'Resuelve la ecuación radical:',
+        badge: `${tr('Ecuación con radicales', 'Radical equation')} · ${tierLabel(tier)}`,
+        title: tr('Resuelve la ecuación radical:', 'Solve the radical equation:'),
         promptHTML: `<div class="expr-box">${sqrtHTML(inside)} = ${c}</div>`,
         promptText: `√(${inside}) = ${c}`,
         options,
         correctIndex,
         correctText: String(x),
-        explanation: `Elevamos al cuadrado: ${inside} = ${c}² = ${c * c} → x = ${x} (comprobada).`
+        explanation: tr(
+          `Elevamos al cuadrado: ${inside} = ${c}² = ${c * c} → x = ${x} (comprobada).`,
+          `Square both sides: ${inside} = ${c}² = ${c * c} → x = ${x} (verified).`
+        )
       };
     }
 
@@ -1685,31 +1866,36 @@
     return {
       category: 'e4_ecuacionesInecuaciones',
       tier,
-      badge: `Ecuación logarítmica · ${tierLabel(tier)}`,
-      title: 'Resuelve la ecuación logarítmica:',
+      badge: `${tr('Ecuación logarítmica', 'Logarithmic equation')} · ${tierLabel(tier)}`,
+      title: tr('Resuelve la ecuación logarítmica:', 'Solve the logarithmic equation:'),
       promptHTML: `<div class="expr-box"><span class="inline-expr">log<sub>${base}</sub>(${inside}) = ${k}</span></div>`,
       promptText: `log_${base}(${inside}) = ${k}`,
       options,
       correctIndex,
       correctText: fmtSignedInt(x),
-      explanation: `Por definición de logaritmo: ${inside} = ${base}${toSuperscript(k)} = ${powVal} → x = ${fmtSignedInt(x)}.`
+      explanation: tr(
+        `Por definición de logaritmo: ${inside} = ${base}${toSuperscript(k)} = ${powVal} → x = ${fmtSignedInt(x)}.`,
+        `By definition of logarithm: ${inside} = ${base}${toSuperscript(k)} = ${powVal} → x = ${fmtSignedInt(x)}.`
+      )
     };
   }
 
   function generateE4Trigonometria(rawTier = 1) {
     const tier = clampTier(rawTier);
     const mode = pick(['notable', 'radDeg', 'identity']);
+    const sinLbl = tr('sen', 'sin');
+    const tanLbl = tr('tg', 'tan');
 
     if (mode === 'notable') {
       const table = [
-        { q: 'sen 30°', ans: { key: '1/2', html: rawFracHTML(1, 2), text: '1/2' }, exp: 'sen 30° = 1/2.' },
+        { q: `${sinLbl} 30°`, ans: { key: '1/2', html: rawFracHTML(1, 2), text: '1/2' }, exp: `${sinLbl} 30° = 1/2.` },
         { q: 'cos 60°', ans: { key: '1/2', html: rawFracHTML(1, 2), text: '1/2' }, exp: 'cos 60° = 1/2.' },
-        { q: 'sen 45°', ans: { key: '√2/2', html: `<span class="frac"><span class="num">${sqrtHTML(2)}</span><span class="den">2</span></span>`, text: '√2/2' }, exp: 'sen 45° = √2/2.' },
+        { q: `${sinLbl} 45°`, ans: { key: '√2/2', html: `<span class="frac"><span class="num">${sqrtHTML(2)}</span><span class="den">2</span></span>`, text: '√2/2' }, exp: `${sinLbl} 45° = √2/2.` },
         { q: 'cos 30°', ans: { key: '√3/2', html: `<span class="frac"><span class="num">${sqrtHTML(3)}</span><span class="den">2</span></span>`, text: '√3/2' }, exp: 'cos 30° = √3/2.' },
-        { q: 'sen 60°', ans: { key: '√3/2', html: `<span class="frac"><span class="num">${sqrtHTML(3)}</span><span class="den">2</span></span>`, text: '√3/2' }, exp: 'sen 60° = √3/2.' },
-        { q: 'tg 45°', ans: { key: '1', html: '1', text: '1' }, exp: 'tg 45° = sen 45° / cos 45° = 1.' },
-        { q: 'tg 60°', ans: { key: '√3', html: sqrtHTML(3), text: '√3' }, exp: 'tg 60° = (√3/2) / (1/2) = √3.' },
-        { q: 'sen 90°', ans: { key: '1', html: '1', text: '1' }, exp: 'sen 90° = 1.' },
+        { q: `${sinLbl} 60°`, ans: { key: '√3/2', html: `<span class="frac"><span class="num">${sqrtHTML(3)}</span><span class="den">2</span></span>`, text: '√3/2' }, exp: `${sinLbl} 60° = √3/2.` },
+        { q: `${tanLbl} 45°`, ans: { key: '1', html: '1', text: '1' }, exp: `${tanLbl} 45° = ${sinLbl} 45° / cos 45° = 1.` },
+        { q: `${tanLbl} 60°`, ans: { key: '√3', html: sqrtHTML(3), text: '√3' }, exp: `${tanLbl} 60° = (√3/2) / (1/2) = √3.` },
+        { q: `${sinLbl} 90°`, ans: { key: '1', html: '1', text: '1' }, exp: `${sinLbl} 90° = 1.` },
         { q: 'cos 90°', ans: { key: '0', html: '0', text: '0' }, exp: 'cos 90° = 0.' }
       ];
       const poolOpts = [
@@ -1725,14 +1911,14 @@
       return {
         category: 'e4_trigonometria',
         tier,
-        badge: `Trigonometría · ${tierLabel(tier)}`,
-        title: '¿Cuál es el valor exacto?',
+        badge: `${tr('Trigonometría', 'Trigonometry')} · ${tierLabel(tier)}`,
+        title: tr('¿Cuál es el valor exacto?', 'What is the exact value?'),
         promptHTML: `<div class="expr-box">${item.q}</div>`,
         promptText: item.q,
         options,
         correctIndex,
         correctText: item.ans.text,
-        explanation: `Ángulos notables: ${item.exp}`
+        explanation: `${tr('Ángulos notables', 'Special angles')}: ${item.exp}`
       };
     }
 
@@ -1759,14 +1945,17 @@
       return {
         category: 'e4_trigonometria',
         tier,
-        badge: `Radianes · ${tierLabel(tier)}`,
-        title: 'Convierte a radianes:',
+        badge: `${tr('Radianes', 'Radians')} · ${tierLabel(tier)}`,
+        title: tr('Convierte a radianes:', 'Convert to radians:'),
         promptHTML: `<div class="expr-box">${item.deg}</div>`,
-        promptText: `${item.deg} en radianes`,
+        promptText: tr(`${item.deg} en radianes`, `${item.deg} in radians`),
         options,
         correctIndex,
         correctText: item.rad,
-        explanation: `Multiplicamos por π/180°: ${item.deg} = ${item.rad} rad.`
+        explanation: tr(
+          `Multiplicamos por π/180°: ${item.deg} = ${item.rad} rad.`,
+          `Multiply by π/180°: ${item.deg} = ${item.rad} rad.`
+        )
       };
     }
 
@@ -1779,10 +1968,10 @@
     return {
       category: 'e4_trigonometria',
       tier,
-      badge: `Identidad fundamental · ${tierLabel(tier)}`,
-      title: 'Si α es agudo, calcula cos α:',
-      promptHTML: `<div class="expr-box frac-expr">sen α = ${rawFracHTML(a, c)}</div>`,
-      promptText: `cos α si sen α = ${a}/${c}`,
+      badge: `${tr('Identidad fundamental', 'Pythagorean identity')} · ${tierLabel(tier)}`,
+      title: tr('Si α es agudo, calcula cos α:', 'If α is acute, find cos α:'),
+      promptHTML: `<div class="expr-box frac-expr">${sinLbl} α = ${rawFracHTML(a, c)}</div>`,
+      promptText: tr(`cos α si sen α = ${a}/${c}`, `cos α if sin α = ${a}/${c}`),
       options,
       correctIndex,
       correctText: `${b}/${c}`,
@@ -1810,10 +1999,10 @@
       return {
         category: 'e4_geometriaAnalitica',
         tier,
-        badge: `Vectores · ${tierLabel(tier)}`,
-        title: 'Calcula el vector AB:',
+        badge: `${tr('Vectores', 'Vectors')} · ${tierLabel(tier)}`,
+        title: tr('Calcula el vector AB:', 'Find the vector AB:'),
         promptHTML: `<div class="expr-box expr-sm">A(${fmtSignedInt(ax)}, ${fmtSignedInt(ay)}) · B(${fmtSignedInt(bx)}, ${fmtSignedInt(by)})</div>`,
-        promptText: `Vector AB de (${ax},${ay}) a (${bx},${by})`,
+        promptText: tr(`Vector AB de (${ax},${ay}) a (${bx},${by})`, `Vector AB from (${ax},${ay}) to (${bx},${by})`),
         options,
         correctIndex,
         correctText: correct,
@@ -1832,8 +2021,8 @@
       return {
         category: 'e4_geometriaAnalitica',
         tier,
-        badge: `Módulo de un vector · ${tierLabel(tier)}`,
-        title: 'Calcula el módulo |v|:',
+        badge: `${tr('Módulo de un vector', 'Vector magnitude')} · ${tierLabel(tier)}`,
+        title: tr('Calcula el módulo |v|:', 'Calculate the magnitude |v|:'),
         promptHTML: `<div class="expr-box">v = (${fmtSignedInt(vx)}, ${fmtSignedInt(vy)})</div>`,
         promptText: `|(${vx}, ${vy})|`,
         options,
@@ -1860,10 +2049,10 @@
       return {
         category: 'e4_geometriaAnalitica',
         tier,
-        badge: `Punto medio · ${tierLabel(tier)}`,
-        title: 'Halla el punto medio del segmento AB:',
+        badge: `${tr('Punto medio', 'Midpoint')} · ${tierLabel(tier)}`,
+        title: tr('Halla el punto medio del segmento AB:', 'Find the midpoint of segment AB:'),
         promptHTML: `<div class="expr-box expr-sm">A(${fmtSignedInt(ax)}, ${fmtSignedInt(ay)}) · B(${fmtSignedInt(bx)}, ${fmtSignedInt(by)})</div>`,
-        promptText: `Punto medio de (${ax},${ay}) y (${bx},${by})`,
+        promptText: tr(`Punto medio de (${ax},${ay}) y (${bx},${by})`, `Midpoint of (${ax},${ay}) and (${bx},${by})`),
         options,
         correctIndex,
         correctText: correct,
@@ -1880,8 +2069,8 @@
     return {
       category: 'e4_geometriaAnalitica',
       tier,
-      badge: `Producto escalar · ${tierLabel(tier)}`,
-      title: 'Calcula el producto escalar u · v:',
+      badge: `${tr('Producto escalar', 'Dot product')} · ${tierLabel(tier)}`,
+      title: tr('Calcula el producto escalar u · v:', 'Calculate the dot product u · v:'),
       promptHTML: `<div class="expr-box expr-sm">u = (${fmtSignedInt(u1)}, ${fmtSignedInt(u2)}) · v = (${fmtSignedInt(v1)}, ${fmtSignedInt(v2)})</div>`,
       promptText: `(${u1},${u2}) · (${v1},${v2})`,
       options,
@@ -1908,14 +2097,17 @@
       return {
         category: 'e4_funciones',
         tier,
-        badge: `Dominio (racional) · ${tierLabel(tier)}`,
-        title: '¿Cuál es el dominio de f(x)?',
+        badge: `${tr('Dominio (racional)', 'Domain (rational)')} · ${tierLabel(tier)}`,
+        title: tr('¿Cuál es el dominio de f(x)?', 'What is the domain of f(x)?'),
         promptHTML: `<div class="expr-box frac-expr">f(x) = <span class="frac"><span class="num">2x + 1</span><span class="den">${den}</span></span></div>`,
-        promptText: `Dominio de (2x+1)/(${den})`,
+        promptText: tr(`Dominio de (2x+1)/(${den})`, `Domain of (2x+1)/(${den})`),
         options,
         correctIndex,
         correctText: correct,
-        explanation: `El denominador no puede anularse: ${den} ≠ 0 → x ≠ ${fmtSignedInt(a)} → Dom = ${correct}.`
+        explanation: tr(
+          `El denominador no puede anularse: ${den} ≠ 0 → x ≠ ${fmtSignedInt(a)} → Dom = ${correct}.`,
+          `The denominator cannot be zero: ${den} ≠ 0 → x ≠ ${fmtSignedInt(a)} → Dom = ${correct}.`
+        )
       };
     }
 
@@ -1932,14 +2124,17 @@
       return {
         category: 'e4_funciones',
         tier,
-        badge: `Dominio (radical) · ${tierLabel(tier)}`,
-        title: '¿Cuál es el dominio de f(x)?',
+        badge: `${tr('Dominio (radical)', 'Domain (radical)')} · ${tierLabel(tier)}`,
+        title: tr('¿Cuál es el dominio de f(x)?', 'What is the domain of f(x)?'),
         promptHTML: `<div class="expr-box">f(x) = ${sqrtHTML(inside)}</div>`,
-        promptText: `Dominio de √(${inside})`,
+        promptText: tr(`Dominio de √(${inside})`, `Domain of √(${inside})`),
         options,
         correctIndex,
         correctText: correct,
-        explanation: `El radicando debe ser ≥ 0: ${inside} ≥ 0 → x ≥ ${fmtSignedInt(a)} → Dom = ${correct}.`
+        explanation: tr(
+          `El radicando debe ser ≥ 0: ${inside} ≥ 0 → x ≥ ${fmtSignedInt(a)} → Dom = ${correct}.`,
+          `The radicand must be ≥ 0: ${inside} ≥ 0 → x ≥ ${fmtSignedInt(a)} → Dom = ${correct}.`
+        )
       };
     }
 
@@ -1959,14 +2154,20 @@
     return {
       category: 'e4_funciones',
       tier,
-      badge: `Asíntotas · ${tierLabel(tier)}`,
-      title: '¿Cuál es la asíntota HORIZONTAL de f(x)?',
+      badge: `${tr('Asíntotas', 'Asymptotes')} · ${tierLabel(tier)}`,
+      title: tr('¿Cuál es la asíntota HORIZONTAL de f(x)?', 'What is the HORIZONTAL asymptote of f(x)?'),
       promptHTML: `<div class="expr-box frac-expr">f(x) = <span class="frac"><span class="num">${fmtLinExpr(a, b)}</span><span class="den">${fmtLinExpr(c, d)}</span></span></div>`,
-      promptText: `Asíntota horizontal de (${fmtLinExpr(a, b)})/(${fmtLinExpr(c, d)})`,
+      promptText: tr(
+        `Asíntota horizontal de (${fmtLinExpr(a, b)})/(${fmtLinExpr(c, d)})`,
+        `Horizontal asymptote of (${fmtLinExpr(a, b)})/(${fmtLinExpr(c, d)})`
+      ),
       options,
       correctIndex,
       correctText: correct,
-      explanation: `Mismo grado en numerador y denominador: cociente de coeficientes líderes ${a}/${c} = ${fmtSignedInt(ratio)} → ${correct}.`
+      explanation: tr(
+        `Mismo grado en numerador y denominador: cociente de coeficientes líderes ${a}/${c} = ${fmtSignedInt(ratio)} → ${correct}.`,
+        `Same degree in numerator and denominator: ratio of leading coefficients ${a}/${c} = ${fmtSignedInt(ratio)} → ${correct}.`
+      )
     };
   }
 
@@ -1989,14 +2190,20 @@
       return {
         category: 'e4_combinatoriaProb',
         tier,
-        badge: `Permutaciones · ${tierLabel(tier)}`,
-        title: 'Combinatoria:',
-        promptHTML: `<div class="prompt-text-box">¿De cuántas formas distintas se pueden ordenar <strong>${n} libros</strong> en una estantería?</div>`,
-        promptText: `Permutaciones de ${n}`,
+        badge: `${tr('Permutaciones', 'Permutations')} · ${tierLabel(tier)}`,
+        title: tr('Combinatoria:', 'Combinatorics:'),
+        promptHTML: tr(
+          `<div class="prompt-text-box">¿De cuántas formas distintas se pueden ordenar <strong>${n} libros</strong> en una estantería?</div>`,
+          `<div class="prompt-text-box">In how many different ways can <strong>${n} books</strong> be arranged on a shelf?</div>`
+        ),
+        promptText: tr(`Permutaciones de ${n}`, `Permutations of ${n}`),
         options,
         correctIndex,
         correctText: String(ans),
-        explanation: `Permutaciones sin repetición: P${n} = ${n}! = ${Array.from({ length: n }, (_, i) => n - i).join('×')} = ${ans}.`
+        explanation: tr(
+          `Permutaciones sin repetición: P${n} = ${n}! = ${Array.from({ length: n }, (_, i) => n - i).join('×')} = ${ans}.`,
+          `Permutations without repetition: P${n} = ${n}! = ${Array.from({ length: n }, (_, i) => n - i).join('×')} = ${ans}.`
+        )
       };
     }
 
@@ -2011,24 +2218,73 @@
       return {
         category: 'e4_combinatoriaProb',
         tier,
-        badge: `Combinaciones · ${tierLabel(tier)}`,
-        title: 'Combinatoria (sin importar el orden):',
-        promptHTML: `<div class="prompt-text-box">De un grupo de <strong>${n} alumnos</strong>, ¿cuántos equipos distintos de <strong>${k}</strong> personas se pueden formar?</div>`,
-        promptText: `Combinaciones C(${n},${k})`,
+        badge: `${tr('Combinaciones', 'Combinations')} · ${tierLabel(tier)}`,
+        title: tr('Combinatoria (sin importar el orden):', 'Combinatorics (order does not matter):'),
+        promptHTML: tr(
+          `<div class="prompt-text-box">De un grupo de <strong>${n} alumnos</strong>, ¿cuántos equipos distintos de <strong>${k}</strong> personas se pueden formar?</div>`,
+          `<div class="prompt-text-box">From a group of <strong>${n} students</strong>, how many different teams of <strong>${k}</strong> people can be formed?</div>`
+        ),
+        promptText: tr(`Combinaciones C(${n},${k})`, `Combinations C(${n},${k})`),
         options,
         correctIndex,
         correctText: String(ans),
-        explanation: `No importa el orden → C(${n},${k}) = ${n}! / (${k}!·${n - k}!) = ${ans}.`
+        explanation: tr(
+          `No importa el orden → C(${n},${k}) = ${n}! / (${k}!·${n - k}!) = ${ans}.`,
+          `Order does not matter → C(${n},${k}) = ${n}! / (${k}!·${n - k}!) = ${ans}.`
+        )
       };
     }
 
     // Probabilidad compuesta independiente
     const cases = [
-      { prompt: 'Lanzas <strong>2 monedas</strong> equilibradas. ¿Probabilidad de sacar <strong>2 caras</strong>?', n: 1, d: 4, exp: '(1/2) × (1/2) = 1/4.' },
-      { prompt: 'Lanzas <strong>3 monedas</strong> equilibradas. ¿Probabilidad de sacar <strong>3 caras</strong>?', n: 1, d: 8, exp: '(1/2)³ = 1/8.' },
-      { prompt: 'Lanzas <strong>2 dados</strong> de 6 caras. ¿Probabilidad de sacar <strong>doble 6</strong>?', n: 1, d: 36, exp: '(1/6) × (1/6) = 1/36.' },
-      { prompt: 'Lanzas <strong>1 moneda y 1 dado</strong>. ¿Probabilidad de <strong>cara y número par</strong>?', n: 1, d: 4, exp: 'P(cara) × P(par) = (1/2) × (3/6) = 1/4.' },
-      { prompt: 'Si <strong>P(A) = 1/3</strong> y <strong>P(B) = 1/2</strong> son independientes, ¿cuánto vale <strong>P(A ∩ B)</strong>?', n: 1, d: 6, exp: 'P(A ∩ B) = (1/3) × (1/2) = 1/6.' }
+      {
+        prompt: tr(
+          'Lanzas <strong>2 monedas</strong> equilibradas. ¿Probabilidad de sacar <strong>2 caras</strong>?',
+          'You flip <strong>2 fair coins</strong>. What is the probability of getting <strong>2 heads</strong>?'
+        ),
+        n: 1,
+        d: 4,
+        exp: '(1/2) × (1/2) = 1/4.'
+      },
+      {
+        prompt: tr(
+          'Lanzas <strong>3 monedas</strong> equilibradas. ¿Probabilidad de sacar <strong>3 caras</strong>?',
+          'You flip <strong>3 fair coins</strong>. What is the probability of getting <strong>3 heads</strong>?'
+        ),
+        n: 1,
+        d: 8,
+        exp: '(1/2)³ = 1/8.'
+      },
+      {
+        prompt: tr(
+          'Lanzas <strong>2 dados</strong> de 6 caras. ¿Probabilidad de sacar <strong>doble 6</strong>?',
+          'You roll <strong>2 six-sided dice</strong>. What is the probability of rolling <strong>double 6</strong>?'
+        ),
+        n: 1,
+        d: 36,
+        exp: '(1/6) × (1/6) = 1/36.'
+      },
+      {
+        prompt: tr(
+          'Lanzas <strong>1 moneda y 1 dado</strong>. ¿Probabilidad de <strong>cara y número par</strong>?',
+          'You flip <strong>1 coin and roll 1 die</strong>. What is the probability of getting <strong>heads and an even number</strong>?'
+        ),
+        n: 1,
+        d: 4,
+        exp: tr(
+          'P(cara) × P(par) = (1/2) × (3/6) = 1/4.',
+          'P(heads) × P(even) = (1/2) × (3/6) = 1/4.'
+        )
+      },
+      {
+        prompt: tr(
+          'Si <strong>P(A) = 1/3</strong> y <strong>P(B) = 1/2</strong> son independientes, ¿cuánto vale <strong>P(A ∩ B)</strong>?',
+          'If <strong>P(A) = 1/3</strong> and <strong>P(B) = 1/2</strong> are independent, what is <strong>P(A ∩ B)</strong>?'
+        ),
+        n: 1,
+        d: 6,
+        exp: 'P(A ∩ B) = (1/3) × (1/2) = 1/6.'
+      }
     ];
     const item = pick(cases);
     const { options, correctIndex, simplified } = buildFractionOptions({ n: item.n, d: item.d }, [
@@ -2040,14 +2296,14 @@
     return {
       category: 'e4_combinatoriaProb',
       tier,
-      badge: `Probabilidad compuesta · ${tierLabel(tier)}`,
-      title: 'Calcula la probabilidad:',
+      badge: `${tr('Probabilidad compuesta', 'Compound probability')} · ${tierLabel(tier)}`,
+      title: tr('Calcula la probabilidad:', 'Calculate the probability:'),
       promptHTML: `<div class="prompt-text-box">${item.prompt}</div>`,
       promptText: item.prompt.replace(/<[^>]+>/g, ''),
       options,
       correctIndex,
       correctText: fracToText(simplified),
-      explanation: `Sucesos independientes: ${item.exp}`
+      explanation: `${tr('Sucesos independientes', 'Independent events')}: ${item.exp}`
     };
   }
 

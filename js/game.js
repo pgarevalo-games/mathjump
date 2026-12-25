@@ -9,6 +9,20 @@
   const FIXED_STEP_MS = 1000 / 60;
   const STORAGE_KEY = 'super_mario_mates_prefs_v2';
 
+  function tr(es, en) {
+    return typeof MarioI18n !== 'undefined' ? MarioI18n.tr(es, en) : es;
+  }
+
+  function isEn() {
+    return typeof MarioI18n !== 'undefined' && MarioI18n.isEn();
+  }
+
+  function formatLivesLeft(lives) {
+    return isEn()
+      ? (lives === 1 ? '1 life left ❤️' : `${lives} lives left ❤️`)
+      : `Te ${lives === 1 ? 'queda 1 vida ❤️' : `quedan ${lives} vidas ❤️`}`;
+  }
+
   const state = {
     phase: 'setup', // 'setup' | 'turnReady' | 'playing' | 'dying' | 'math' | 'victory'
     numPlayers: 2,
@@ -48,8 +62,12 @@
 
   function cacheElements() {
     const ids = [
+      'btn-lang-es', 'btn-lang-en',
       'setup-screen', 'game-screen', 'victory-screen',
-      'btn-mode-1p', 'btn-mode-2p', 'players-grid', 'p1-setup-box', 'setup-hero-sub',
+      'mode-selector', 'btn-mode-1p', 'btn-mode-2p', 'players-grid', 'p1-setup-box', 'setup-hero-sub',
+      'p0-heading', 'p1-heading',
+      'p0-char-label', 'p1-char-label',
+      'p0-course-label', 'p1-course-label',
       'p0-name', 'p1-name', 'p0-chars', 'p1-chars',
       'p0-course', 'p1-course',
       'p0-topics', 'p1-topics',
@@ -57,7 +75,8 @@
       'p0-topics-all', 'p1-topics-all',
       'p0-topics-none', 'p1-topics-none',
       'p0-topics-error', 'p1-topics-error',
-      'total-worlds', 'time-limit-mode', 'btn-start-game',
+      'lbl-total-worlds', 'total-worlds', 'lbl-time-limit', 'time-limit-mode',
+      'controls-hint', 'btn-start-game',
       'hud-p0', 'hud-p1',
       'hud-avatar-0', 'hud-avatar-1',
       'hud-name-0', 'hud-name-1',
@@ -71,11 +90,12 @@
       'btn-mute', 'btn-restart',
       'game-canvas',
       'turn-overlay', 'turn-avatar', 'turn-title', 'turn-subtitle', 'btn-begin-turn',
-      'math-modal', 'math-event-banner', 'math-player-pill', 'math-timer-pill', 'math-timer-fill', 'math-topic-badge',
+      'math-modal', 'math-event-banner', 'math-player-pill', 'math-timer-pill', 'math-timer-track', 'math-timer-fill', 'math-topic-badge',
       'math-question-title', 'math-prompt', 'math-options',
       'math-feedback', 'math-result-title', 'math-explanation', 'btn-next-turn',
-      'victory-headline', 'victory-sub', 'victory-cards',
+      'victory-pill', 'victory-headline', 'victory-sub', 'victory-cards',
       'btn-play-again', 'btn-back-setup',
+      'touch-controls', 'touch-lbl-left', 'touch-lbl-right',
       'btn-left', 'btn-right', 'btn-jump'
     ];
     ids.forEach(id => {
@@ -129,29 +149,57 @@
   }
 
   const WORLD_PRESETS = [
-    { count: 1, label: '1 Mundo · Carrera Rápida' },
-    { count: 2, label: '2 Mundos · Copa Champiñón' },
-    { count: 3, label: '3 Mundos · Torneo Estelar' },
-    { count: 5, label: '5 Mundos · Aventura' },
-    { count: 10, label: '10 Mundos · Gran Copa' },
-    { count: 15, label: '15 Mundos · Desafío' },
-    { count: 25, label: '25 Mundos · Super Campaña' },
-    { count: 50, label: '50 Mundos · Leyenda Suprema 👑' }
+    { count: 1, labelEs: '1 Mundo · Carrera Rápida', labelEn: '1 World · Quick Race' },
+    { count: 2, labelEs: '2 Mundos · Copa Champiñón', labelEn: '2 Worlds · Mushroom Cup' },
+    { count: 3, labelEs: '3 Mundos · Torneo Estelar', labelEn: '3 Worlds · Star Tournament' },
+    { count: 5, labelEs: '5 Mundos · Aventura', labelEn: '5 Worlds · Adventure' },
+    { count: 10, labelEs: '10 Mundos · Gran Copa', labelEn: '10 Worlds · Grand Cup' },
+    { count: 15, labelEs: '15 Mundos · Desafío', labelEn: '15 Worlds · Challenge' },
+    { count: 25, labelEs: '25 Mundos · Super Campaña', labelEn: '25 Worlds · Super Campaign' },
+    { count: 50, labelEs: '50 Mundos · Leyenda Suprema 👑', labelEn: '50 Worlds · Supreme Legend 👑' }
   ];
 
-  function populateWorldsSelector() {
+  let worldsListenerBound = false;
+
+  function populateWorldsSelector(preserveCurrent = false) {
     const sel = els['total-worlds'];
     if (!sel) return;
+    const prevVal = preserveCurrent && sel.value ? sel.value : '2';
     sel.innerHTML = '';
     WORLD_PRESETS.forEach(preset => {
       const opt = document.createElement('option');
       opt.value = String(preset.count);
-      opt.textContent = preset.label;
-      if (preset.count === 2) opt.selected = true;
+      opt.textContent = tr(preset.labelEs, preset.labelEn);
+      if (String(preset.count) === prevVal) opt.selected = true;
       sel.appendChild(opt);
     });
-    sel.value = '2';
-    sel.addEventListener('change', saveSetupPreferences);
+    sel.value = prevVal;
+    if (!worldsListenerBound) {
+      sel.addEventListener('change', saveSetupPreferences);
+      worldsListenerBound = true;
+    }
+  }
+
+  function populateTimeLimitOptions() {
+    const sel = els['time-limit-mode'];
+    if (!sel) return;
+    const prevVal = sel.value || 'auto';
+    const items = [
+      { value: 'auto', text: tr('Automático (30–60 s)', 'Auto (30–60 s)') },
+      { value: '30', text: tr('30 s (Clásico)', '30 s (Classic)') },
+      { value: '45', text: '45 s' },
+      { value: '60', text: '60 s' },
+      { value: '0', text: tr('Sin límite', 'No limit') }
+    ];
+    sel.innerHTML = '';
+    items.forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = item.value;
+      opt.textContent = item.text;
+      if (item.value === prevVal) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.value = prevVal;
   }
 
   function renderCharacterPickers() {
@@ -192,7 +240,10 @@
     const container = els[`p${pIdx}-topics`];
     const allCbs = container.querySelectorAll('input[type="checkbox"]');
     const checkedCount = container.querySelectorAll('input[type="checkbox"]:checked').length;
-    els[`p${pIdx}-topics-count`].textContent = `Temario (${checkedCount}/${allCbs.length} marcados):`;
+    els[`p${pIdx}-topics-count`].textContent = tr(
+      `Temario (${checkedCount}/${allCbs.length} marcados):`,
+      `Topics (${checkedCount}/${allCbs.length} selected):`
+    );
 
     if (checkedCount > 0) {
       els[`p${pIdx}-topics-error`].classList.add('hidden');
@@ -220,43 +271,48 @@
       });
 
       lbl.appendChild(cb);
-      lbl.appendChild(document.createTextNode(' ' + topic.label));
+      lbl.appendChild(document.createTextNode(' ' + MarioMath.getTopicLabel(topic)));
       container.appendChild(lbl);
     });
 
     updateTopicsCountUI(pIdx);
   }
 
-  function initCourseSelectors(savedPrefs) {
+  function populateCourseSelectOptions(pIdx) {
     const stages = [
-      { key: 'primaria', label: '🏫 Educación Primaria (1º – 6º)' },
-      { key: 'eso', label: '🎓 Educación Secundaria Obligatoria (1º – 4º ESO)' }
+      { key: 'primaria', label: tr('🏫 Educación Primaria (1º – 6º)', '🏫 Primary School (Grades 1–6)') },
+      { key: 'eso', label: tr('🎓 Educación Secundaria Obligatoria (1º – 4º ESO)', '🎓 Secondary School — ESO (Grades 7–10)') }
     ];
+    const sel = els[`p${pIdx}-course`];
+    if (!sel) return;
+    sel.innerHTML = '';
 
+    stages.forEach(stage => {
+      const group = document.createElement('optgroup');
+      group.label = stage.label;
+      MarioMath.COURSES
+        .filter(c => c.stage === stage.key)
+        .forEach(course => {
+          const opt = document.createElement('option');
+          opt.value = course.id;
+          opt.textContent = `${MarioMath.getCourseLabel(course)} (${MarioMath.getCourseAgeHint(course)})`;
+          group.appendChild(opt);
+        });
+      sel.appendChild(group);
+    });
+
+    sel.value = setupSelection[pIdx].courseId;
+  }
+
+  function initCourseSelectors(savedPrefs) {
     [0, 1].forEach(pIdx => {
       const sel = els[`p${pIdx}-course`];
-      sel.innerHTML = '';
-
-      stages.forEach(stage => {
-        const group = document.createElement('optgroup');
-        group.label = stage.label;
-        MarioMath.COURSES
-          .filter(c => c.stage === stage.key)
-          .forEach(course => {
-            const opt = document.createElement('option');
-            opt.value = course.id;
-            opt.textContent = `${course.label} (${course.ageHint})`;
-            group.appendChild(opt);
-          });
-        sel.appendChild(group);
-      });
-
       const savedPlayer = savedPrefs && savedPrefs.players && savedPrefs.players[pIdx];
       if (savedPlayer && MarioMath.COURSES_BY_ID[savedPlayer.courseId]) {
         setupSelection[pIdx].courseId = savedPlayer.courseId;
       }
 
-      sel.value = setupSelection[pIdx].courseId;
+      populateCourseSelectOptions(pIdx);
       const savedTopics = (savedPlayer && savedPlayer.courseId === setupSelection[pIdx].courseId)
         ? savedPlayer.topics
         : null;
@@ -317,11 +373,15 @@
     els['players-grid'].classList.toggle('single-player-grid', selectedPlayerCount === 1);
 
     if (selectedPlayerCount === 1) {
-      els['setup-hero-sub'].textContent =
-        '¡Modo 1 Jugador (3 vidas ❤️)! Elige tu curso (1º Primaria a 4º ESO) y tus temas; acierta a tiempo para seguir adelante.';
+      els['setup-hero-sub'].textContent = tr(
+        '¡Modo 1 Jugador (3 vidas ❤️)! Elige tu curso (1º Primaria a 4º ESO) y tus temas; acierta a tiempo para seguir adelante.',
+        '1 Player Mode (3 lives ❤️)! Choose your grade (Grades 1–10) and topics; answer in time to keep going.'
+      );
     } else {
-      els['setup-hero-sub'].textContent =
-        '¡Elige el curso de cada jugador (1º Primaria a 4º ESO) y sus temas! Si aciertas a tiempo sigues jugando; si fallas, pierdes el turno.';
+      els['setup-hero-sub'].textContent = tr(
+        '¡Elige el curso de cada jugador (1º Primaria a 4º ESO) y sus temas! Si aciertas a tiempo sigues jugando; si fallas, pierdes el turno.',
+        'Choose each player\'s grade (Grades 1–10) and topics! Answer in time to keep playing; miss and you lose your turn.'
+      );
     }
   }
 
@@ -371,7 +431,7 @@
     const checked = Array.from(topicContainer.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
 
     return createFreshPlayerState({
-      name: rawName || `${charName} J${pIdx + 1}`,
+      name: rawName || tr(`${charName} J${pIdx + 1}`, `${charName} P${pIdx + 1}`),
       charId,
       courseId,
       topics: checked
@@ -402,17 +462,18 @@
 
   function formatPlayerTopicsSummary(player) {
     const course = MarioMath.getCourse(player.courseId);
+    const courseLabel = MarioMath.getCourseLabel(course);
     const allTopics = course.topics;
     if (!player.topics || player.topics.length === 0 || player.topics.length >= allTopics.length) {
-      return `${course.label} · Todos los temas`;
+      return `${courseLabel} · ${tr('Todos los temas', 'All topics')}`;
     }
     const labels = allTopics
       .filter(t => player.topics.includes(t.id))
-      .map(t => t.label);
+      .map(t => MarioMath.getTopicLabel(t));
     if (labels.length <= 2) {
-      return `${course.label} · ${labels.join(', ')}`;
+      return `${courseLabel} · ${labels.join(', ')}`;
     }
-    return `${course.label} · ${labels.slice(0, 2).join(', ')} (+${labels.length - 2})`;
+    return `${courseLabel} · ${labels.slice(0, 2).join(', ')} (+${labels.length - 2})`;
   }
 
   function startMatch(reusePlayers = false) {
@@ -499,12 +560,12 @@
       els[`hud-coins-${i}`].textContent = `🪙 ${p.coins}`;
       els[`hud-streak-${i}`].textContent = `🔥 ${p.streak}`;
       els[`hud-world-${i}`].textContent = p.finishedAll
-        ? '🏆 Meta'
-        : `M ${p.worldIndex}/${state.totalWorlds}`;
+        ? tr('🏆 Meta', '🏆 Goal')
+        : tr(`M ${p.worldIndex}/${state.totalWorlds}`, `W ${p.worldIndex}/${state.totalWorlds}`);
       if (state.numPlayers === 1) {
         els[`hud-status-${i}`].textContent = '❤️'.repeat(Math.max(0, p.lives)) || '💔 0';
       } else {
-        els[`hud-status-${i}`].textContent = isActive ? '▶ TURNO' : 'ESPERA';
+        els[`hud-status-${i}`].textContent = isActive ? tr('▶ TURNO', '▶ TURN') : tr('ESPERA', 'WAIT');
       }
 
       const pct = Math.round(getPlayerProgressRatio(p) * 92);
@@ -512,11 +573,30 @@
     });
 
     const activeP = state.players[state.activeIdx];
-    els['hud-stage-title'].textContent = `${activeP.level.name} (${activeP.worldIndex}/${state.totalWorlds})`;
+    const levelLabel = MarioLevels.formatLevelName(activeP.level);
+    els['hud-stage-title'].textContent = `${levelLabel} (${activeP.worldIndex}/${state.totalWorlds})`;
+  }
+
+  function renderTurnOverlayText(extraNote) {
+    if (state.players.length === 0) return;
+    const p = state.players[state.activeIdx];
+    els['turn-title'].textContent = state.numPlayers === 1
+      ? tr(`¡Preparado, ${p.name}!`, `Get ready, ${p.name}!`)
+      : tr(`¡Turno de ${p.name}!`, `${p.name}'s Turn!`);
+    const courseDesc = formatPlayerTopicsSummary(p);
+    const timeLimit = getPlayerTimeLimit(p);
+    const timeTag = timeLimit > 0 ? `⏱️ ${timeLimit} s` : tr('⏱️ Sin límite', '⏱️ No limit');
+    const levelLabel = MarioLevels.formatLevelName(p.level);
+    const defaultSub = state.numPlayers === 1
+      ? `${'❤️'.repeat(Math.max(1, p.lives))} · ${courseDesc} · ${timeTag}`
+      : `${levelLabel} · ${courseDesc} · ${timeTag}`;
+    els['turn-subtitle'].textContent = extraNote || defaultSub;
+    els['btn-begin-turn'].textContent = tr('¡Adelante! (Espacio / Enter)', 'Let\'s Go! (Space / Enter)');
   }
 
   function prepareTurnOverlay(extraNote) {
     state.phase = 'turnReady';
+    state.turnOverlayNote = extraNote || '';
     resetMovementKeys();
     const p = state.players[state.activeIdx];
     p.vx = 0;
@@ -524,16 +604,7 @@
     p.invulnTimer = Math.max(p.invulnTimer, 120);
 
     MarioSprites.renderAvatarBadge(els['turn-avatar'], p.charId);
-    els['turn-title'].textContent = state.numPlayers === 1
-      ? `¡Preparado, ${p.name}!`
-      : `¡Turno de ${p.name}!`;
-    const courseDesc = formatPlayerTopicsSummary(p);
-    const timeLimit = getPlayerTimeLimit(p);
-    const timeTag = timeLimit > 0 ? `⏱️ ${timeLimit} s` : '⏱️ Sin límite';
-    const defaultSub = state.numPlayers === 1
-      ? `${'❤️'.repeat(Math.max(1, p.lives))} · ${courseDesc} · ${timeTag}`
-      : `${p.level.name} · ${courseDesc} · ${timeTag}`;
-    els['turn-subtitle'].textContent = extraNote || defaultSub;
+    renderTurnOverlayText(extraNote);
 
     els['math-modal'].classList.add('hidden');
     els['turn-overlay'].classList.remove('hidden');
@@ -564,7 +635,7 @@
     state.deathNote = reasonMessage;
 
     spawnSparkles(p.x + PLAYER_W / 2, Math.min(p.y, p.level.groundY - 20), '#ef4444', 18);
-    spawnFloatingText(p.x + PLAYER_W / 2, Math.min(p.y - 10, p.level.groundY - 30), '💀 ¡HAS MUERTO!', '#ff4d4f');
+    spawnFloatingText(p.x + PLAYER_W / 2, Math.min(p.y - 10, p.level.groundY - 30), tr('💀 ¡HAS MUERTO!', '💀 YOU DIED!'), '#ff4d4f');
   }
 
   function respawnDeadPlayer(p) {
@@ -596,7 +667,7 @@
       if (p.finishedAll || p.lives <= 0) {
         showVictoryScreen();
       } else {
-        prepareTurnOverlay(customNote || `Te ${p.lives === 1 ? 'queda 1 vida ❤️' : `quedan ${p.lives} vidas ❤️`}`);
+        prepareTurnOverlay(customNote || formatLivesLeft(p.lives));
       }
       return;
     }
@@ -610,7 +681,10 @@
     if (p.finishedAll || otherP.finishedAll || state.lastChanceMode) {
       if (p.finishedAll && !otherP.finishedAll && otherP.turnsPlayed < p.turnsPlayed) {
         state.lastChanceMode = true;
-        overlayNote = `⚡ ¡Último turno de réplica para ${otherP.name} para igualar turnos!`;
+        overlayNote = tr(
+          `⚡ ¡Último turno de réplica para ${otherP.name} para igualar turnos!`,
+          `⚡ Final reply turn for ${otherP.name} to match turns!`
+        );
       } else if (
         state.lastChanceMode ||
         (p.finishedAll && otherP.turnsPlayed >= p.turnsPlayed) ||
@@ -641,12 +715,12 @@
       respawnDeadPlayer(p);
       if (state.numPlayers === 1) {
         const livesMsg = p.lives > 0
-          ? `${state.deathNote} · Te ${p.lives === 1 ? 'queda 1 vida ❤️' : `quedan ${p.lives} vidas ❤️`}`
-          : `${state.deathNote} · ¡Sin vidas!`;
+          ? `${state.deathNote} · ${formatLivesLeft(p.lives)}`
+          : `${state.deathNote} · ${tr('¡Sin vidas!', 'Out of lives!')}`;
         endTurnAndSwitchOrFinish(livesMsg);
       } else {
         const otherP = state.players[1 - state.activeIdx];
-        endTurnAndSwitchOrFinish(`${state.deathNote} · ¡Ahora juega ${otherP.name}!`);
+        endTurnAndSwitchOrFinish(`${state.deathNote} · ${tr(`¡Ahora juega ${otherP.name}!`, `Now ${otherP.name} plays!`)}`);
       }
     }
   }
@@ -802,7 +876,7 @@
       p.score += 50;
       MarioAudio.checkpoint();
       spawnSparkles(lvl.checkpointX, lvl.groundY - 60, '#22c55e', 16);
-      spawnFloatingText(lvl.checkpointX, lvl.groundY - 92, '🚩 ¡CONTROL! +50', '#4ade80');
+      spawnFloatingText(lvl.checkpointX, lvl.groundY - 92, tr('🚩 ¡CONTROL! +50', '🚩 CHECKPOINT! +50'), '#4ade80');
     }
 
     // Monedas
@@ -856,10 +930,10 @@
           p.score += 100;
           MarioAudio.stomp();
           spawnSparkles(enemy.x + enemy.w / 2, enemy.y + enemy.h / 2, '#ffb703', 12);
-          spawnFloatingText(enemy.x, enemy.y - 8, '+100 ¡PLAF!', '#ffffff');
+          spawnFloatingText(enemy.x, enemy.y - 8, tr('+100 ¡PLAF!', '+100 STOMP!'), '#ffffff');
           updateHUD();
         } else if (p.invulnTimer <= 0) {
-          triggerPlatformDeath(`💀 ¡Un enemigo ha derrotado a ${p.name}!`);
+          triggerPlatformDeath(tr(`💀 ¡Un enemigo ha derrotado a ${p.name}!`, `💀 An enemy defeated ${p.name}!`));
           return;
         }
       }
@@ -867,7 +941,7 @@
 
     // Caer por un agujero -> MATA directamente sin pregunta
     if (p.y > lvl.groundY + 68) {
-      triggerPlatformDeath(`💀 ¡${p.name} ha caído por un agujero!`);
+      triggerPlatformDeath(tr(`💀 ¡${p.name} ha caído por un agujero!`, `💀 ${p.name} fell into a pit!`));
       return;
     }
 
@@ -973,6 +1047,66 @@
     }, 80);
   }
 
+  function renderMathModalChrome() {
+    const challenge = state.currentChallenge;
+    if (!challenge || state.players.length === 0) return;
+    const p = state.players[state.activeIdx];
+    const course = MarioMath.getCourse(p.courseId);
+    const { reason, timeLimit, question } = challenge;
+    const banner = els['math-event-banner'];
+    banner.className = 'math-event-banner';
+    const timePhrase = timeLimit > 0 ? tr(` en ≤${timeLimit} s`, ` within ${timeLimit} s`) : '';
+    const castlePoints = 500 + (p.worldIndex - 1) * 25;
+    if (reason === 'block') {
+      banner.classList.add('banner-block');
+      banner.textContent = tr(
+        `🟨 ¡BLOQUE ? · MUNDO ${p.worldIndex}! Acierta${timePhrase} para seguir`,
+        `🟨 ? BLOCK · WORLD ${p.worldIndex}! Answer${timePhrase} to continue`
+      );
+    } else {
+      banner.classList.add('banner-castle');
+      banner.textContent = tr(
+        `🏰 ¡CASTILLO MUNDO ${p.worldIndex}! Acierta${timePhrase} (+${castlePoints} pts)`,
+        `🏰 WORLD ${p.worldIndex} CASTLE! Answer${timePhrase} (+${castlePoints} pts)`
+      );
+    }
+
+    const ch = MarioSprites.CHARACTERS[p.charId];
+    els['math-player-pill'].textContent = `${ch.emoji} ${p.name} · ${MarioMath.getCourseShortLabel(course)}`;
+    if (question && question.category && typeof MarioMathCore !== 'undefined') {
+      els['math-topic-badge'].textContent = `${MarioMath.getTopicLabel(question.category)} · ${MarioMathCore.tierLabel(question.tier)}`;
+    } else if (question) {
+      els['math-topic-badge'].textContent = question.badge;
+    }
+  }
+
+  function renderMathNextButton() {
+    const challenge = state.currentChallenge;
+    if (!challenge || !challenge.answered) return;
+    const isSolo = state.numPlayers === 1;
+    const p = state.players[state.activeIdx];
+    const otherP = isSolo ? null : state.players[1 - state.activeIdx];
+
+    if (challenge.keepPlaying) {
+      els['btn-next-turn'].textContent = tr('▶ ¡Seguir jugando! (Espacio / Enter)', '▶ Keep playing! (Space / Enter)');
+    } else if (isSolo) {
+      if (p.finishedAll) {
+        els['btn-next-turn'].textContent = tr('🏆 ¡Ver Victoria Final! (Espacio / Enter)', '🏆 View Final Victory! (Space / Enter)');
+      } else if (p.lives <= 0) {
+        els['btn-next-turn'].textContent = tr('🏁 Ver Resumen Final (Espacio / Enter)', '🏁 View Final Summary (Space / Enter)');
+      } else {
+        els['btn-next-turn'].textContent = tr('🔄 Reaparecer en control ▶ (Espacio / Enter)', '🔄 Respawn at checkpoint ▶ (Space / Enter)');
+      }
+    } else if (p.finishedAll && (otherP.finishedAll || state.lastChanceMode || otherP.turnsPlayed >= p.turnsPlayed + 1)) {
+      els['btn-next-turn'].textContent = tr('🏆 ¡Ver Podio y Campeón! (Espacio / Enter)', '🏆 View Podium & Champion! (Space / Enter)');
+    } else {
+      els['btn-next-turn'].textContent = tr(
+        `💀 Pasar el turno a ${otherP.name} ▶ (Espacio / Enter)`,
+        `💀 Pass turn to ${otherP.name} ▶ (Space / Enter)`
+      );
+    }
+  }
+
   function triggerMathChallenge(reason, contextData) {
     state.phase = 'math';
     resetMovementKeys();
@@ -988,7 +1122,6 @@
       if (p.recentPrompts.length > 6) p.recentPrompts.shift();
     }
     const timeLimit = getPlayerTimeLimit(p);
-    const course = MarioMath.getCourse(p.courseId);
 
     state.currentChallenge = {
       reason,
@@ -998,21 +1131,7 @@
       answered: false
     };
 
-    const banner = els['math-event-banner'];
-    banner.className = 'math-event-banner';
-    const timePhrase = timeLimit > 0 ? ` en ≤${timeLimit} s` : '';
-    const castlePoints = 500 + (p.worldIndex - 1) * 25;
-    if (reason === 'block') {
-      banner.classList.add('banner-block');
-      banner.textContent = `🟨 ¡BLOQUE ? · MUNDO ${p.worldIndex}! Acierta${timePhrase} para seguir`;
-    } else {
-      banner.classList.add('banner-castle');
-      banner.textContent = `🏰 ¡CASTILLO MUNDO ${p.worldIndex}! Acierta${timePhrase} (+${castlePoints} pts)`;
-    }
-
-    const ch = MarioSprites.CHARACTERS[p.charId];
-    els['math-player-pill'].textContent = `${ch.emoji} ${p.name} · ${course.shortLabel}`;
-    els['math-topic-badge'].textContent = question.badge;
+    renderMathModalChrome();
     els['math-question-title'].textContent = question.title;
     els['math-prompt'].innerHTML = question.promptHTML;
 
@@ -1042,7 +1161,6 @@
 
     const isSolo = state.numPlayers === 1;
     const p = state.players[state.activeIdx];
-    const otherP = isSolo ? null : state.players[1 - state.activeIdx];
     const { question, reason, contextData } = challenge;
     const isCorrect = !isTimeout && chosenIdx === question.correctIndex;
 
@@ -1073,7 +1191,10 @@
         p.coins += 5;
         p.poweredTimer = 540;
         spawnSparkles(p.x + PLAYER_W / 2, p.y, '#ffd700', 22);
-        outcomeSummary = `🌟 ¡CORRECTO! +${gain} pts, +5 🪙 y Super Poder. ¡Sigues jugando!`;
+        outcomeSummary = tr(
+          `🌟 ¡CORRECTO! +${gain} pts, +5 🪙 y Super Poder. ¡Sigues jugando!`,
+          `🌟 CORRECT! +${gain} pts, +5 🪙 & Super Power. Keep playing!`
+        );
       } else if (reason === 'castle') {
         MarioAudio.castleWin();
         const gain = 500 + (p.worldIndex - 1) * 25 + streakBonus;
@@ -1090,10 +1211,16 @@
           p.y = p.level.groundY - PLAYER_H;
           p.checkpointX = 80;
           p.cameraX = 0;
-          outcomeSummary = `🏰 ¡CASTILLO CONQUISTADO! +${gain} pts${isSolo ? ' y +1 ❤️' : ''} · ¡Avanzas al Mundo ${p.worldIndex}/${state.totalWorlds}!`;
+          outcomeSummary = tr(
+            `🏰 ¡CASTILLO CONQUISTADO! +${gain} pts${isSolo ? ' y +1 ❤️' : ''} · ¡Avanzas al Mundo ${p.worldIndex}/${state.totalWorlds}!`,
+            `🏰 CASTLE CONQUERED! +${gain} pts${isSolo ? ' & +1 ❤️' : ''} · Advancing to World ${p.worldIndex}/${state.totalWorlds}!`
+          );
         } else {
           p.finishedAll = true;
-          outcomeSummary = `🏆 ¡META FINAL CONQUISTADA! +${gain} pts.`;
+          outcomeSummary = tr(
+            `🏆 ¡META FINAL CONQUISTADA! +${gain} pts.`,
+            `🏆 FINAL GOAL CONQUERED! +${gain} pts.`
+          );
         }
       }
     } else {
@@ -1109,16 +1236,25 @@
 
       const lostCoins = respawnDeadPlayer(p);
       const causeText = isTimeout
-        ? `⏰ ¡TIEMPO AGOTADO (${challenge.timeLimit} s)!`
-        : `💀 ¡FALLASTE LA OPERACIÓN!`;
+        ? tr(`⏰ ¡TIEMPO AGOTADO (${challenge.timeLimit} s)!`, `⏰ TIME'S UP (${challenge.timeLimit} s)!`)
+        : tr('💀 ¡FALLASTE LA OPERACIÓN!', '💀 WRONG ANSWER!');
 
       if (isSolo) {
         const lifeTail = p.lives > 0
-          ? `Pierdes 1 vida (te ${p.lives === 1 ? 'queda 1 ❤️' : `quedan ${p.lives} ❤️`}).`
-          : '¡Te has quedado sin vidas 💔!';
-        outcomeSummary = `${causeText} Era ${question.correctText}. Has muerto${lostCoins > 0 ? ` (-${lostCoins} 🪙)` : ''}. ${lifeTail}`;
+          ? tr(
+              `Pierdes 1 vida (te ${p.lives === 1 ? 'queda 1 ❤️' : `quedan ${p.lives} ❤️`}).`,
+              `You lose 1 life (${p.lives === 1 ? '1 ❤️ left' : `${p.lives} ❤️ left`}).`
+            )
+          : tr('¡Te has quedado sin vidas 💔!', 'Out of lives 💔!');
+        outcomeSummary = tr(
+          `${causeText} Era ${question.correctText}. Has muerto${lostCoins > 0 ? ` (-${lostCoins} 🪙)` : ''}. ${lifeTail}`,
+          `${causeText} Answer was ${question.correctText}. You died${lostCoins > 0 ? ` (-${lostCoins} 🪙)` : ''}. ${lifeTail}`
+        );
       } else {
-        outcomeSummary = `${causeText} Era ${question.correctText}. Has muerto${lostCoins > 0 ? ` (-${lostCoins} 🪙)` : ''} y pierdes el turno.`;
+        outcomeSummary = tr(
+          `${causeText} Era ${question.correctText}. Has muerto${lostCoins > 0 ? ` (-${lostCoins} 🪙)` : ''} y pierdes el turno.`,
+          `${causeText} Answer was ${question.correctText}. You died${lostCoins > 0 ? ` (-${lostCoins} 🪙)` : ''} and lose your turn.`
+        );
       }
     }
 
@@ -1131,23 +1267,9 @@
     const fb = els['math-feedback'];
     fb.className = 'math-feedback ' + (isCorrect ? 'fb-correct' : 'fb-wrong');
     els['math-result-title'].textContent = outcomeSummary;
-    els['math-explanation'].textContent = `📘 Explicación: ${question.explanation}`;
+    els['math-explanation'].textContent = tr(`📘 Explicación: ${question.explanation}`, `📘 Explanation: ${question.explanation}`);
 
-    if (keepPlaying) {
-      els['btn-next-turn'].textContent = '▶ ¡Seguir jugando! (Espacio / Enter)';
-    } else if (isSolo) {
-      if (p.finishedAll) {
-        els['btn-next-turn'].textContent = '🏆 ¡Ver Victoria Final! (Espacio / Enter)';
-      } else if (p.lives <= 0) {
-        els['btn-next-turn'].textContent = '🏁 Ver Resumen Final (Espacio / Enter)';
-      } else {
-        els['btn-next-turn'].textContent = '🔄 Reaparecer en control ▶ (Espacio / Enter)';
-      }
-    } else if (p.finishedAll && (otherP.finishedAll || state.lastChanceMode || otherP.turnsPlayed >= p.turnsPlayed + 1)) {
-      els['btn-next-turn'].textContent = '🏆 ¡Ver Podio y Campeón! (Espacio / Enter)';
-    } else {
-      els['btn-next-turn'].textContent = `💀 Pasar el turno a ${otherP.name} ▶ (Espacio / Enter)`;
-    }
+    renderMathNextButton();
     fb.classList.remove('hidden');
   }
 
@@ -1172,23 +1294,23 @@
     const p = state.players[state.activeIdx];
     if (state.numPlayers === 1) {
       const soloNote = p.lives > 0
-        ? `💀 Moriste en el reto · Te ${p.lives === 1 ? 'queda 1 vida ❤️' : `quedan ${p.lives} vidas ❤️`}`
-        : '💔 ¡Sin vidas!';
+        ? `${tr('💀 Moriste en el reto', '💀 You died on the challenge')} · ${formatLivesLeft(p.lives)}`
+        : tr('💔 ¡Sin vidas!', '💔 Out of lives!');
       endTurnAndSwitchOrFinish(soloNote);
       return;
     }
 
     const otherP = state.players[1 - state.activeIdx];
     const note = isCorrect
-      ? `🏆 ¡${p.name} ha llegado a la meta! Turno de ${otherP.name}.`
-      : `💀 ${p.name} murió en el reto matemático · ¡Turno de ${otherP.name}!`;
+      ? tr(`🏆 ¡${p.name} ha llegado a la meta! Turno de ${otherP.name}.`, `🏆 ${p.name} reached the finish! ${otherP.name}'s turn.`)
+      : tr(`💀 ${p.name} murió en el reto matemático · ¡Turno de ${otherP.name}!`, `💀 ${p.name} died on the math challenge · ${otherP.name}'s turn!`);
     endTurnAndSwitchOrFinish(note);
   }
 
   // =========================================================================
   // PANTALLA DE PODIO Y ESTADÍSTICAS (1 O 2 JUGADORES)
   // =========================================================================
-  function showVictoryScreen() {
+  function showVictoryScreen(playSound = true) {
     stopMathTimer();
     state.phase = 'victory';
     MarioAudio.stopMusic();
@@ -1199,27 +1321,52 @@
     if (state.numPlayers === 1) {
       const p0 = state.players[0];
       if (p0.finishedAll) {
-        MarioAudio.castleWin();
-        els['victory-headline'].textContent = `🏆 ¡VICTORIA TOTAL, ${p0.name.toUpperCase()}!`;
-        els['victory-sub'].textContent = `¡Has conquistado todos los mundos con ${p0.score} puntos!`;
+        if (playSound) MarioAudio.castleWin();
+        els['victory-headline'].textContent = tr(
+          `🏆 ¡VICTORIA TOTAL, ${p0.name.toUpperCase()}!`,
+          `🏆 TOTAL VICTORY, ${p0.name.toUpperCase()}!`
+        );
+        els['victory-sub'].textContent = tr(
+          `¡Has conquistado todos los mundos con ${p0.score} puntos!`,
+          `You conquered every world with ${p0.score} points!`
+        );
       } else {
-        MarioAudio.playerDie();
-        els['victory-headline'].textContent = `💀 ¡FIN DE LA PARTIDA, ${p0.name.toUpperCase()}!`;
-        els['victory-sub'].textContent = `Llegaste hasta ${p0.level.name} sumando ${p0.score} puntos. ¡Vuelve a intentarlo!`;
+        if (playSound) MarioAudio.playerDie();
+        els['victory-headline'].textContent = tr(
+          `💀 ¡FIN DE LA PARTIDA, ${p0.name.toUpperCase()}!`,
+          `💀 GAME OVER, ${p0.name.toUpperCase()}!`
+        );
+        const levelLabel = MarioLevels.formatLevelName(p0.level);
+        els['victory-sub'].textContent = tr(
+          `Llegaste hasta ${levelLabel} sumando ${p0.score} puntos. ¡Vuelve a intentarlo!`,
+          `You reached ${levelLabel} with ${p0.score} points. Try again!`
+        );
       }
     } else {
-      MarioAudio.castleWin();
+      if (playSound) MarioAudio.castleWin();
       const [p0, p1] = state.players;
       let winner = null;
       if (p0.score > p1.score) winner = p0;
       else if (p1.score > p0.score) winner = p1;
 
       if (winner) {
-        els['victory-headline'].textContent = `🏆 ¡${winner.name} gana la Copa Mario Mates!`;
-        els['victory-sub'].textContent = `¡Partidazo increíble entre ${p0.name} y ${p1.name}!`;
+        els['victory-headline'].textContent = tr(
+          `🏆 ¡${winner.name} gana la Copa Mario Mates!`,
+          `🏆 ${winner.name} wins the Mario Mates Cup!`
+        );
+        els['victory-sub'].textContent = tr(
+          `¡Partidazo increíble entre ${p0.name} y ${p1.name}!`,
+          `Amazing match between ${p0.name} and ${p1.name}!`
+        );
       } else {
-        els['victory-headline'].textContent = '🏆 ¡EMPATE ÉPICO EN EL REINO CHAMPIÑÓN!';
-        els['victory-sub'].textContent = `¡${p0.name} y ${p1.name} han conseguido exactamente la misma puntuación!`;
+        els['victory-headline'].textContent = tr(
+          '🏆 ¡EMPATE ÉPICO EN EL REINO CHAMPIÑÓN!',
+          '🏆 EPIC TIE IN THE MUSHROOM KINGDOM!'
+        );
+        els['victory-sub'].textContent = tr(
+          `¡${p0.name} y ${p1.name} han conseguido exactamente la misma puntuación!`,
+          `${p0.name} and ${p1.name} achieved the exact same score!`
+        );
       }
     }
 
@@ -1237,10 +1384,10 @@
       MarioSprites.renderAvatarBadge(badgeCanvas, p.charId);
 
       const medal = p.finishedAll
-        ? '🏰 Conquistador del Castillo'
+        ? tr('🏰 Conquistador del Castillo', '🏰 Castle Conqueror')
         : acc >= 80
-          ? '🧠 Súper Mente Matemática'
-          : '⭐ Héroe Champiñón';
+          ? tr('🧠 Súper Mente Matemática', '🧠 Super Math Mind')
+          : tr('⭐ Héroe Champiñón', '⭐ Mushroom Hero');
 
       const info = document.createElement('div');
       info.className = 'victory-info';
@@ -1248,10 +1395,10 @@
         <h3>${p.name}</h3>
         <div class="v-medal">${medal}</div>
         <ul class="v-stats">
-          <li><strong>Puntuación total:</strong> <span>${p.score} pts</span></li>
-          <li><strong>Aciertos de mates:</strong> <span>${p.mathCorrect} de ${p.mathTotal} (${acc}%)</span></li>
-          <li><strong>Mejor racha seguida:</strong> <span>🔥 ${p.bestStreak}</span></li>
-          <li><strong>Monedas finales:</strong> <span>🪙 ${p.coins}</span></li>
+          <li><strong>${tr('Puntuación total:', 'Total score:')}</strong> <span>${p.score} pts</span></li>
+          <li><strong>${tr('Aciertos de mates:', 'Math accuracy:')}</strong> <span>${p.mathCorrect} ${tr('de', 'of')} ${p.mathTotal} (${acc}%)</span></li>
+          <li><strong>${tr('Mejor racha seguida:', 'Best streak:')}</strong> <span>🔥 ${p.bestStreak}</span></li>
+          <li><strong>${tr('Monedas finales:', 'Final coins:')}</strong> <span>🪙 ${p.coins}</span></li>
         </ul>
       `;
 
@@ -1659,11 +1806,133 @@
 
     els['btn-mute'].addEventListener('click', () => {
       const muted = MarioAudio.toggleMute();
-      els['btn-mute'].textContent = muted ? '🔇 Silencio' : '🔊 Sonido';
+      els['btn-mute'].textContent = muted ? tr('🔇 Silencio', '🔇 Muted') : tr('🔊 Sonido', '🔊 Sound');
       if (!muted && (state.phase === 'playing' || state.phase === 'turnReady' || state.phase === 'math')) {
         MarioAudio.startMusic();
       }
     });
+
+    if (els['btn-lang-es'] && els['btn-lang-en']) {
+      els['btn-lang-es'].addEventListener('click', () => {
+        if (typeof MarioI18n !== 'undefined') MarioI18n.setLang('es');
+        applyLanguage(true);
+      });
+      els['btn-lang-en'].addEventListener('click', () => {
+        if (typeof MarioI18n !== 'undefined') MarioI18n.setLang('en');
+        applyLanguage(true);
+      });
+    }
+  }
+
+  function applyLanguage(fromUserToggle = false) {
+    const lang = isEn() ? 'en' : 'es';
+    document.documentElement.lang = lang;
+    document.title = tr('Super Mario Mates · 1º Primaria a 4º ESO', 'Super Mario Mates · Grades 1 to 10');
+
+    if (els['btn-lang-es'] && els['btn-lang-en']) {
+      els['btn-lang-es'].classList.toggle('active', lang === 'es');
+      els['btn-lang-en'].classList.toggle('active', lang === 'en');
+      els['btn-lang-es'].setAttribute('aria-pressed', String(lang === 'es'));
+      els['btn-lang-en'].setAttribute('aria-pressed', String(lang === 'en'));
+    }
+
+    if (els['mode-selector']) {
+      els['mode-selector'].setAttribute('aria-label', tr('Número de jugadores', 'Number of players'));
+    }
+    els['btn-mode-1p'].textContent = tr('👤 1 Jugador', '👤 1 Player');
+    els['btn-mode-2p'].textContent = tr('👥 2 Jugadores (Por turnos)', '👥 2 Players (Turn-based)');
+
+    [0, 1].forEach(pIdx => {
+      const n = pIdx + 1;
+      if (els[`p${pIdx}-heading`]) els[`p${pIdx}-heading`].textContent = tr(`🎮 Jugador ${n}`, `🎮 Player ${n}`);
+      if (els[`p${pIdx}-name`]) {
+        const input = els[`p${pIdx}-name`];
+        input.placeholder = tr('Nombre...', 'Name...');
+        const curVal = input.value.trim();
+        if (lang === 'en' && curVal === `Jugador ${n}`) {
+          input.value = `Player ${n}`;
+        } else if (lang === 'es' && curVal === `Player ${n}`) {
+          input.value = `Jugador ${n}`;
+        }
+      }
+      if (els[`p${pIdx}-char-label`]) els[`p${pIdx}-char-label`].textContent = tr('Elige tu personaje:', 'Choose your character:');
+      if (els[`p${pIdx}-course-label`]) els[`p${pIdx}-course-label`].textContent = tr('Curso escolar (España):', 'School grade (Spain):');
+      if (els[`p${pIdx}-course`]) {
+        els[`p${pIdx}-course`].setAttribute('aria-label', tr(`Curso escolar Jugador ${n}`, `School grade Player ${n}`));
+      }
+      if (els[`p${pIdx}-topics-all`]) els[`p${pIdx}-topics-all`].textContent = tr('Todos', 'All');
+      if (els[`p${pIdx}-topics-none`]) els[`p${pIdx}-topics-none`].textContent = tr('Ninguno', 'None');
+      if (els[`p${pIdx}-topics-error`]) {
+        els[`p${pIdx}-topics-error`].textContent = tr(
+          '⚠️ Selecciona al menos un tema para empezar.',
+          '⚠️ Select at least one topic to start.'
+        );
+      }
+
+      if (fromUserToggle) {
+        const container = els[`p${pIdx}-topics`];
+        const checkedIds = container
+          ? Array.from(container.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value)
+          : [];
+        const allCount = container ? container.querySelectorAll('input[type="checkbox"]').length : 0;
+        populateCourseSelectOptions(pIdx);
+        renderTopicsForPlayer(pIdx, setupSelection[pIdx].courseId, checkedIds.length > 0 ? checkedIds : null);
+        if (allCount > 0 && checkedIds.length === 0) {
+          container.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+          updateTopicsCountUI(pIdx);
+        }
+      }
+    });
+
+    if (els['lbl-total-worlds']) els['lbl-total-worlds'].textContent = tr('🏁 Mundos:', '🏁 Worlds:');
+    if (els['total-worlds']) {
+      els['total-worlds'].setAttribute('aria-label', tr('Número total de mundos (1 a 50)', 'Total number of worlds (1 to 50)'));
+      populateWorldsSelector(true);
+    }
+    if (els['lbl-time-limit']) els['lbl-time-limit'].textContent = tr('⏱️ Tiempo:', '⏱️ Time:');
+    populateTimeLimitOptions();
+
+    if (els['controls-hint']) {
+      els['controls-hint'].innerHTML = tr(
+        '⌨️ Moverse: <strong>Flechas</strong> o <strong>A / D</strong> · Saltar: <strong>Espacio</strong> o <strong>↑</strong> · Test: <strong>Clic</strong> o teclas <strong>A, B, C, D / 1-4</strong>',
+        '⌨️ Move: <strong>Arrows</strong> or <strong>A / D</strong> · Jump: <strong>Space</strong> or <strong>↑</strong> · Quiz: <strong>Click</strong> or keys <strong>A, B, C, D / 1-4</strong>'
+      );
+    }
+    els['btn-start-game'].textContent = tr('🍄 ¡EMPEZAR PARTIDA!', '🍄 START GAME!');
+
+    setPlayerCountMode(selectedPlayerCount);
+
+    // HUD y controles en pantalla
+    els['btn-mute'].textContent = MarioAudio.muted ? tr('🔇 Silencio', '🔇 Muted') : tr('🔊 Sonido', '🔊 Sound');
+    els['btn-restart'].textContent = tr('🏠 Menú', '🏠 Menu');
+    if (els['touch-controls']) els['touch-controls'].setAttribute('aria-label', tr('Controles en pantalla', 'On-screen controls'));
+    if (els['btn-left']) els['btn-left'].setAttribute('aria-label', tr('Izquierda', 'Left'));
+    if (els['btn-right']) els['btn-right'].setAttribute('aria-label', tr('Derecha', 'Right'));
+    if (els['btn-jump']) {
+      els['btn-jump'].setAttribute('aria-label', tr('Saltar', 'Jump'));
+      els['btn-jump'].textContent = tr('⬆ SALTAR', '⬆ JUMP');
+    }
+    if (els['touch-lbl-left']) els['touch-lbl-left'].textContent = tr('Izq', 'Left');
+    if (els['touch-lbl-right']) els['touch-lbl-right'].textContent = tr('Der', 'Right');
+    if (els['math-timer-track']) els['math-timer-track'].setAttribute('aria-label', tr('Tiempo restante', 'Time remaining'));
+
+    // Pantalla de victoria
+    if (els['victory-pill']) els['victory-pill'].textContent = tr('🏆 FIN DEL TORNEO 🏆', '🏆 END OF TOURNAMENT 🏆');
+    els['btn-play-again'].textContent = tr('🔄 ¡Jugar Revancha!', '🔄 Play Rematch!');
+    els['btn-back-setup'].textContent = tr('⚙️ Cambiar Personajes o Nivel', '⚙️ Change Characters or Level');
+
+    // Actualizar pantallas activas si hay una partida en curso
+    if (state.players.length > 0) {
+      updateHUD();
+      if (state.phase === 'turnReady') {
+        renderTurnOverlayText('');
+      } else if (state.phase === 'math' && state.currentChallenge) {
+        renderMathModalChrome();
+        renderMathNextButton();
+      } else if (state.phase === 'victory') {
+        showVictoryScreen(false);
+      }
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -1683,6 +1952,7 @@
     if (savedPrefs && (savedPrefs.numPlayers === 1 || savedPrefs.numPlayers === 2)) {
       setPlayerCountMode(savedPrefs.numPlayers);
     }
+    applyLanguage(false);
     bindInputs();
     requestAnimationFrame(gameLoop);
   });

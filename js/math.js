@@ -1,18 +1,20 @@
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory(
+      require('./i18n.js'),
       require('./math-core.js'),
       require('./math-primaria.js'),
       require('./math-eso.js')
     );
   } else {
     root.MarioMath = factory(
+      root.MarioI18n,
       root.MarioMathCore,
       root.MarioMathPrimaria,
       root.MarioMathESO
     );
   }
-})(typeof self !== 'undefined' ? self : this, function (C, Primaria, ESO) {
+})(typeof self !== 'undefined' ? self : this, function (I18n, C, Primaria, ESO) {
   'use strict';
 
   // Catálogo oficial de cursos españoles: 1º Primaria -> 4º ESO
@@ -197,6 +199,46 @@
 
   const GENERATORS = Object.assign({}, Primaria, ESO);
 
+  function isEnglish() {
+    return I18n && typeof I18n.isEn === 'function' ? I18n.isEn() : false;
+  }
+
+  function getCourseLabel(courseOrId) {
+    const course = typeof courseOrId === 'string' ? getCourse(courseOrId) : courseOrId;
+    if (!course) return '';
+    if (isEnglish() && I18n && I18n.COURSE_LABELS_EN && I18n.COURSE_LABELS_EN[course.id]) {
+      return I18n.COURSE_LABELS_EN[course.id].label;
+    }
+    return course.label;
+  }
+
+  function getCourseShortLabel(courseOrId) {
+    const course = typeof courseOrId === 'string' ? getCourse(courseOrId) : courseOrId;
+    if (!course) return '';
+    if (isEnglish() && I18n && I18n.COURSE_LABELS_EN && I18n.COURSE_LABELS_EN[course.id]) {
+      return I18n.COURSE_LABELS_EN[course.id].shortLabel;
+    }
+    return course.shortLabel;
+  }
+
+  function getCourseAgeHint(courseOrId) {
+    const course = typeof courseOrId === 'string' ? getCourse(courseOrId) : courseOrId;
+    if (!course) return '';
+    if (isEnglish() && I18n && I18n.COURSE_LABELS_EN && I18n.COURSE_LABELS_EN[course.id]) {
+      return I18n.COURSE_LABELS_EN[course.id].ageHint;
+    }
+    return course.ageHint;
+  }
+
+  function getTopicLabel(topicOrId) {
+    const id = typeof topicOrId === 'string' ? topicOrId : (topicOrId && topicOrId.id);
+    const fallback = typeof topicOrId === 'object' && topicOrId ? topicOrId.label : id;
+    if (isEnglish() && I18n && I18n.TOPIC_LABELS_EN && I18n.TOPIC_LABELS_EN[id]) {
+      return I18n.TOPIC_LABELS_EN[id];
+    }
+    return fallback;
+  }
+
   function getCourse(courseId) {
     return COURSES_BY_ID[courseId] || COURSES_BY_ID['6p'];
   }
@@ -264,6 +306,10 @@
     COURSES_BY_ID,
     GENERATORS,
     getCourse,
+    getCourseLabel,
+    getCourseShortLabel,
+    getCourseAgeHint,
+    getTopicLabel,
     getCourseTopics,
     computeTierForWorld,
     gcd: C.gcd,

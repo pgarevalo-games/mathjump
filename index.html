@@ -24,6 +24,13 @@
 </head>
 <body>
 
+  <div class="app-topbar">
+    <div id="lang-switcher" class="lang-switcher" role="group" aria-label="Idioma / Language">
+      <button id="btn-lang-es" type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+      <button id="btn-lang-en" type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+
   <!-- =======================================================
        1. PANTALLA DE SELECCIÓN DE JUGADORES Y TEMARIO
        ======================================================= -->
@@ -33,7 +40,7 @@
       <p id="setup-hero-sub" class="hero-sub">
         ¡Elige tu curso (1º Primaria a 4º ESO) y practica tus temas! Si aciertas a tiempo sigues jugando; mueres si te choca un enemigo, caes o fallas.
       </p>
-      <div class="mode-selector" role="group" aria-label="Número de jugadores">
+      <div id="mode-selector" class="mode-selector" role="group" aria-label="Número de jugadores">
         <button id="btn-mode-1p" type="button" class="mode-btn">👤 1 Jugador</button>
         <button id="btn-mode-2p" type="button" class="mode-btn active">👥 2 Jugadores (Por turnos)</button>
       </div>
@@ -43,14 +50,14 @@
       <!-- JUGADOR 1 (Por defecto 6º Primaria) -->
       <div class="player-setup-box p1-box">
         <div class="setup-box-header">
-          <h2>🎮 Jugador 1</h2>
+          <h2 id="p0-heading">🎮 Jugador 1</h2>
           <input id="p0-name" class="name-input" type="text" value="Jugador 1" maxlength="18" placeholder="Nombre..." />
         </div>
 
-        <span class="section-label">Elige tu personaje:</span>
+        <span id="p0-char-label" class="section-label">Elige tu personaje:</span>
         <div id="p0-chars" class="char-grid"></div>
 
-        <span class="section-label">Curso escolar (España):</span>
+        <span id="p0-course-label" class="section-label">Curso escolar (España):</span>
         <select id="p0-course" class="course-select" aria-label="Curso escolar Jugador 1"></select>
 
         <div class="topics-header">
@@ -67,14 +74,14 @@
       <!-- JUGADOR 2 (Por defecto 1º Primaria) -->
       <div id="p1-setup-box" class="player-setup-box p2-box">
         <div class="setup-box-header">
-          <h2>🎮 Jugador 2</h2>
+          <h2 id="p1-heading">🎮 Jugador 2</h2>
           <input id="p1-name" class="name-input" type="text" value="Jugador 2" maxlength="18" placeholder="Nombre..." />
         </div>
 
-        <span class="section-label">Elige tu personaje:</span>
+        <span id="p1-char-label" class="section-label">Elige tu personaje:</span>
         <div id="p1-chars" class="char-grid"></div>
 
-        <span class="section-label">Curso escolar (España):</span>
+        <span id="p1-course-label" class="section-label">Curso escolar (España):</span>
         <select id="p1-course" class="course-select" aria-label="Curso escolar Jugador 2"></select>
 
         <div class="topics-header">
@@ -92,12 +99,12 @@
     <footer class="setup-footer">
       <div class="footer-selects">
         <div class="match-select-group">
-          <label for="total-worlds">🏁 Mundos:</label>
+          <label id="lbl-total-worlds" for="total-worlds">🏁 Mundos:</label>
           <select id="total-worlds" aria-label="Número total de mundos (1 a 50)"></select>
         </div>
 
         <div class="match-select-group">
-          <label for="time-limit-mode">⏱️ Tiempo:</label>
+          <label id="lbl-time-limit" for="time-limit-mode">⏱️ Tiempo:</label>
           <select id="time-limit-mode">
             <option value="auto" selected>Automático (30–60 s)</option>
             <option value="30">30 s (Clásico)</option>
@@ -108,7 +115,7 @@
         </div>
       </div>
 
-      <div class="controls-hint">
+      <div id="controls-hint" class="controls-hint">
         ⌨️ Moverse: <strong>Flechas</strong> o <strong>A / D</strong> · Saltar: <strong>Espacio</strong> o <strong>↑</strong> · Test: <strong>Clic</strong> o teclas <strong>A, B, C, D / 1-4</strong>
       </div>
 
@@ -190,10 +197,10 @@
     </div>
 
     <!-- Controles táctiles ergonómicos para móvil o tablet -->
-    <div class="touch-controls" aria-label="Controles en pantalla">
+    <div id="touch-controls" class="touch-controls" aria-label="Controles en pantalla">
       <div class="dpad-group">
-        <button id="btn-left" type="button" class="touch-btn dpad-btn" aria-label="Izquierda">◀ <span class="touch-lbl">Izq</span></button>
-        <button id="btn-right" type="button" class="touch-btn dpad-btn" aria-label="Derecha"><span class="touch-lbl">Der</span> ▶</button>
+        <button id="btn-left" type="button" class="touch-btn dpad-btn" aria-label="Izquierda">◀ <span id="touch-lbl-left" class="touch-lbl">Izq</span></button>
+        <button id="btn-right" type="button" class="touch-btn dpad-btn" aria-label="Derecha"><span id="touch-lbl-right" class="touch-lbl">Der</span> ▶</button>
       </div>
       <button id="btn-jump" type="button" class="touch-btn jump-btn" aria-label="Saltar">⬆ SALTAR</button>
     </div>
@@ -214,7 +221,7 @@
           <span id="math-topic-badge" class="topic-badge">M.C.D.</span>
         </div>
 
-        <div class="math-timer-track" aria-label="Tiempo restante">
+        <div id="math-timer-track" class="math-timer-track" aria-label="Tiempo restante">
           <div id="math-timer-fill" class="math-timer-fill"></div>
         </div>
 
@@ -239,7 +246,7 @@
        ======================================================= -->
   <section id="victory-screen" class="screen-card hidden">
     <header class="hero-banner">
-      <div class="logo-pill">🏆 FIN DEL TORNEO 🏆</div>
+      <div id="victory-pill" class="logo-pill">🏆 FIN DEL TORNEO 🏆</div>
       <h2 id="victory-headline" style="margin-top: 14px; font-size: 1.75rem;"></h2>
       <p id="victory-sub" class="hero-sub"></p>
     </header>
@@ -252,6 +259,7 @@
     </div>
   </section>
 
+  <script src="js/i18n.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/math-core.js"></script>
   <script src="js/math-primaria.js"></script>

@@ -1,10 +1,10 @@
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory();
+    module.exports = factory(require('./i18n.js'));
   } else {
-    root.MarioLevels = factory();
+    root.MarioLevels = factory(root.MarioI18n);
   }
-})(typeof self !== 'undefined' ? self : this, function () {
+})(typeof self !== 'undefined' ? self : this, function (I18n) {
   'use strict';
 
   const TILE = 40;
@@ -12,15 +12,35 @@
   const MAX_WORLDS = 50;
 
   const THEMES = [
-    { id: 'overworld', label: 'Pradera Champiñón', skyTop: '#5c94fc', skyBottom: '#9ec5ff' },
-    { id: 'underground', label: 'Cueva de Cristal', skyTop: '#0d1b3e', skyBottom: '#1c356b' },
-    { id: 'desert', label: 'Desierto Dorado', skyTop: '#f59e0b', skyBottom: '#fef08a' },
-    { id: 'forest', label: 'Bosque Encantado', skyTop: '#166534', skyBottom: '#86efac' },
-    { id: 'snow', label: 'Cumbres Heladas', skyTop: '#0284c7', skyBottom: '#e0f2fe' },
-    { id: 'sky', label: 'Reino de las Nubes', skyTop: '#ff7e5f', skyBottom: '#feb47b' },
-    { id: 'night', label: 'Valle Estrellado', skyTop: '#1e1b4b', skyBottom: '#4338ca' },
-    { id: 'volcano', label: 'Fortaleza Volcánica', skyTop: '#450a0a', skyBottom: '#dc2626' }
+    { id: 'overworld', label: 'Pradera Champiñón', labelEn: 'Mushroom Meadow', skyTop: '#5c94fc', skyBottom: '#9ec5ff' },
+    { id: 'underground', label: 'Cueva de Cristal', labelEn: 'Crystal Cave', skyTop: '#0d1b3e', skyBottom: '#1c356b' },
+    { id: 'desert', label: 'Desierto Dorado', labelEn: 'Golden Desert', skyTop: '#f59e0b', skyBottom: '#fef08a' },
+    { id: 'forest', label: 'Bosque Encantado', labelEn: 'Enchanted Forest', skyTop: '#166534', skyBottom: '#86efac' },
+    { id: 'snow', label: 'Cumbres Heladas', labelEn: 'Frozen Peaks', skyTop: '#0284c7', skyBottom: '#e0f2fe' },
+    { id: 'sky', label: 'Reino de las Nubes', labelEn: 'Cloud Kingdom', skyTop: '#ff7e5f', skyBottom: '#feb47b' },
+    { id: 'night', label: 'Valle Estrellado', labelEn: 'Starlit Valley', skyTop: '#1e1b4b', skyBottom: '#4338ca' },
+    { id: 'volcano', label: 'Fortaleza Volcánica', labelEn: 'Volcanic Fortress', skyTop: '#450a0a', skyBottom: '#dc2626' }
   ];
+
+  function isEnglish() {
+    return I18n && typeof I18n.isEn === 'function' ? I18n.isEn() : false;
+  }
+
+  function formatLevelName(levelOrId, themeId) {
+    const worldNum = typeof levelOrId === 'object' && levelOrId ? levelOrId.id : Number(levelOrId) || 1;
+    const theme = typeof levelOrId === 'object' && levelOrId ? levelOrId.theme : themeId;
+    const en = isEnglish();
+    const prefix = en ? `World ${worldNum}` : `Mundo ${worldNum}`;
+
+    if (worldNum === 1) return `${prefix} · ${en ? 'Mushroom Meadow' : 'Pradera Champiñón'}`;
+    if (worldNum === 2) return `${prefix} · ${en ? 'Underground Cave' : 'Cueva Subterránea'}`;
+    if (worldNum === 3) return `${prefix} · ${en ? 'Starlit Summit' : 'Cumbre Estelar'}`;
+    if (worldNum === MAX_WORLDS) return `${prefix} · ${en ? 'Grand Final Fortress' : 'Gran Fortaleza Final'}`;
+    if (worldNum % 5 === 0) return `${prefix} · ${en ? 'Boss Fortress' : 'Fortaleza Jefe'}`;
+
+    const themeObj = THEMES.find(t => t.id === theme) || THEMES[0];
+    return `${prefix} · ${en ? themeObj.labelEn : themeObj.label}`;
+  }
 
   // PRNG determinista (Mulberry32) para que el Mundo N sea idéntico para todos los jugadores
   function createRng(seed) {
@@ -514,6 +534,7 @@
     GROUND_Y,
     MAX_WORLDS,
     THEMES,
+    formatLevelName,
     cloneLevel
   };
 });

@@ -24,6 +24,7 @@ body {
   min-height: 100dvh;
   color: var(--ink);
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   padding: 14px;
@@ -32,6 +33,50 @@ body {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+.app-topbar {
+  width: 100%;
+  max-width: 1040px;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--card-bg);
+  border: 3px solid #2b1d0e;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22);
+}
+
+.lang-btn {
+  border: 2px solid transparent;
+  background: transparent;
+  color: #475569;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.lang-btn:hover {
+  color: #0f172a;
+}
+
+.lang-btn.active {
+  background: var(--coin-gold);
+  color: #1e2430;
+  border-color: #2b1d0e;
+  box-shadow: 0 2px 0 #b28900;
 }
 
 button,
@@ -1561,7 +1606,22 @@ input {
 @media (max-height: 520px) and (orientation: landscape) {
   body {
     padding: 4px 10px;
-    align-items: flex-start;
+    justify-content: flex-start;
+    align-items: center;
+  }
+
+  .app-topbar {
+    margin-bottom: 4px;
+  }
+
+  .lang-switcher {
+    padding: 2px;
+    border-width: 2px;
+  }
+
+  .lang-btn {
+    font-size: 0.72rem;
+    padding: 2px 9px;
   }
 
   .game-shell {
