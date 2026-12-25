@@ -476,6 +476,12 @@
     return `${courseLabel} · ${labels.slice(0, 2).join(', ')} (+${labels.length - 2})`;
   }
 
+  function trackEvent(name, params) {
+    if (typeof window.pgTrack === 'function') {
+      window.pgTrack(name, Object.assign({ game: 'mathjump', lang: isEn() ? 'en' : 'es' }, params));
+    }
+  }
+
   function startMatch(reusePlayers = false) {
     stopMathTimer();
     const targetPlayers = reusePlayers ? state.numPlayers : selectedPlayerCount;
@@ -528,6 +534,16 @@
     MathJumpAudio.startMusic();
     updateHUD();
     prepareTurnOverlay();
+
+    trackEvent('game_start', {
+      players: state.numPlayers,
+      worlds: state.totalWorlds,
+      time_limit_mode: state.timeLimitMode,
+      course_p1: state.players[0] ? state.players[0].courseId : undefined,
+      course_p2: state.numPlayers === 2 && state.players[1] ? state.players[1].courseId : undefined,
+      topics_count_p1: state.players[0] ? state.players[0].topics.length : 0,
+      rematch: Boolean(reusePlayers)
+    });
   }
 
   // =========================================================================
@@ -622,11 +638,18 @@
   // =========================================================================
   // MUERTE DEL PERSONAJE (EN JUEGO NORMAL O AL FALLAR PREGUNTA)
   // =========================================================================
-  function triggerPlatformDeath(reasonMessage) {
+  function triggerPlatformDeath(reasonMessage, deathCause = 'other') {
     if (state.phase !== 'playing') return;
     const p = state.players[state.activeIdx];
     state.phase = 'dying';
     resetMovementKeys();
+
+    trackEvent('platform_death', {
+      cause: deathCause,
+      world: p.worldIndex,
+      course: p.courseId,
+      players: state.numPlayers
+    });
 
     MathJumpAudio.playerDie();
     p.vx = 0;
@@ -933,7 +956,7 @@
           spawnFloatingText(enemy.x, enemy.y - 8, tr('+100 ¡PLAF!', '+100 STOMP!'), '#ffffff');
           updateHUD();
         } else if (p.invulnTimer <= 0) {
-          triggerPlatformDeath(tr(`💀 ¡Un enemigo ha derrotado a ${p.name}!`, `💀 An enemy defeated ${p.name}!`));
+          triggerPlatformDeath(tr(`💀 ¡Un enemigo ha derrotado a ${p.name}!`, `💀 An enemy defeated ${p.name}!`), 'enemy');
           return;
         }
       }
@@ -941,7 +964,7 @@
 
     // Caer por un agujero -> MATA directamente sin pregunta
     if (p.y > lvl.groundY + 68) {
-      triggerPlatformDeath(tr(`💀 ¡${p.name} ha caído por un agujero!`, `💀 ${p.name} fell into a pit!`));
+      triggerPlatformDeath(tr(`💀 ¡${p.name} ha caído por un agujero!`, `💀 ${p.name} fell into a pit!`), 'pit');
       return;
     }
 
@@ -1338,6 +1361,15 @@
     renderMathFeedbackContent();
     renderMathNextButton();
     els['math-feedback'].classList.remove('hidden');
+
+    trackEvent('math_answer', {
+      result: isCorrect ? 'correct' : (isTimeout ? 'timeout' : 'wrong'),
+      reason,
+      course: p.courseId,
+      topic: (question && question.category) || 'unknown',
+      tier: (question && question.tier) || 1,
+      world: p.worldIndex
+    });
   }
 
   function advanceAfterMathModal() {
@@ -1381,6 +1413,22 @@
     stopMathTimer();
     state.phase = 'victory';
     MathJumpAudio.stopMusic();
+
+    if (playSound && state.players.length > 0) {
+      const p0 = state.players[0];
+      const totalAnswered = state.players.reduce((sum, pl) => sum + pl.mathTotal, 0);
+      const totalCorrect = state.players.reduce((sum, pl) => sum + pl.mathCorrect, 0);
+      const totalDeaths = state.players.reduce((sum, pl) => sum + pl.deaths, 0);
+      trackEvent('game_complete', {
+        players: state.numPlayers,
+        worlds: state.totalWorlds,
+        course_p1: p0.courseId,
+        victory: state.numPlayers === 1 ? Boolean(p0.finishedAll) : true,
+        math_total: totalAnswered,
+        math_accuracy_pct: totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 100,
+        deaths: totalDeaths
+      });
+    }
 
     els['game-screen'].classList.add('hidden');
     els['victory-screen'].classList.remove('hidden');
@@ -1898,6 +1946,9 @@
 
   function applyLanguage(fromUserToggle = false) {
     const lang = isEn() ? 'en' : 'es';
+    if (fromUserToggle) {
+      trackEvent('language_change', { lang });
+    }
     document.documentElement.lang = lang;
     document.title = tr('Math Jump · 1º Primaria a 4º ESO', 'Math Jump · Grades 1 to 10');
 
