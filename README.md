@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/supermariomates-icon.png" alt="Super Mario Mates" width="128" />
+</p>
+
 # 🍄 Super Mario Mates
 
 Juego web educativo en español inspirado en **Super Mario Bros**, diseñado para practicar las matemáticas de **todos los cursos españoles desde 1º de Primaria hasta 4º de ESO**, en modo **1 Jugador** o **2 Jugadores por turnos** (cada uno en su propio curso y con los temas que elija).
