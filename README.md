@@ -4,47 +4,50 @@
 
 # 🍄 Super Mario Mates
 
-Juego web educativo en español inspirado en **Super Mario Bros**, diseñado para practicar las matemáticas de **todos los cursos españoles desde 1º de Primaria hasta 4º de ESO**, en modo **1 Jugador** o **2 Jugadores por turnos** (cada uno en su propio curso y con los temas que elija).
+An educational web platformer inspired by **Super Mario Bros**, designed to practice math across **all Spanish school grades from Grade 1 to Grade 10 (1º Primaria to 4º ESO)** in **1-Player** or **turn-based 2-Player** mode (each player with their own grade and topic selection), with live **English / Spanish (`ES / EN`)** interface and math question switching.
 
-## ✨ Características
+**Play online:** [https://games.pgarevalo.com/supermariomates/](https://games.pgarevalo.com/supermariomates/)
 
-- **Modo 1 Jugador o 2 Jugadores**: elige al empezar entre jugar en solitario (con **3 vidas ❤️** y vida extra al superar cada mundo) o competir por turnos entre dos jugadores de distinto curso.
-- **6 personajes jugables**: Mario, Luigi, Yoshi, Peach, Toad y Wario.
-- **Selector de curso y temario personalizable (1º Primaria → 4º ESO)**:
-  - **Educación Primaria (1º a 6º)**: sumas y restas (verticales escolares con colores UM/C/D/U), numeración, dobles/triples/mitades, tablas, multiplicaciones, divisiones (exactas y con resto), medidas, operaciones combinadas, fracciones, decimales, porcentajes, geometría/áreas, divisibilidad, M.C.D., m.c.m., potencias, raíces, enteros y proporcionalidad.
-  - **Educación Secundaria — ESO (1º a 4º)**: enteros, divisibilidad, fracciones, potencias y notación científica, radicales, polinomios e identidades notables, Ruffini/factorización, ecuaciones de 1º/2º grado y bicuadradas, sistemas 2×2, inecuaciones, exponenciales y logaritmos, progresiones, funciones (lineales, parábolas, dominios y asíntotas), Pitágoras y Tales, trigonometría, geometría analítica, estadística, combinatoria y probabilidad.
-  - Todos los temas del curso elegido aparecen **marcados por defecto**, con opción de marcar/desmarcar temas individuales o usar los botones rápidos **Todos / Ninguno**.
-- **Tiempo adaptable**: automático según curso (30 s en Primaria, 45–60 s en ESO) o configurable (`30 s`, `45 s`, `60 s` o `Sin límite`).
-- **Hasta 50 Mundos con 8 biomas**: elige la duración del torneo entre **1, 2, 3, 5, 10, 15, 25 o 50 mundos** (Pradera, Cueva, Desierto, Bosque, Nieve, Nubes, Valle Estrellado y Fortalezas Volcánicas cada 5 mundos).
-- **Dificultad matemática creciente con los mundos (⭐ Fácil → 🔥 Maestro → 👑 Leyenda)**: las operaciones suben de nivel conforme avanzas de mundo en mundo (6 niveles de dificultad), evitando preguntas repetidas consecutivas.
-- **Diseño adaptable para móvil y tablet**: HUD compacto, controles táctiles multitouch grandes, cartel de turno sin recortes, físicas estables a 60 Hz en pantallas de 60–144 Hz y guardado automático de tu configuración.
-  - **Muerte real en juego y en mates**: si te choca un enemigo, caes por un agujero, fallas una operación o se agota el tiempo, el personaje muere (vuelve al inicio o control intermedio) y pasa el turno.
-  - **Si acierta**, ¡mantiene el mando y **sigue jugando**!
-- **Momentos matemáticos en partida** (test de 4 opciones con explicación paso a paso):
-  1. **Bloques `?`**: otorgan +250 puntos, monedas y Super Estrella si aciertas.
-  2. **Llave del Castillo Final**: desbloquea la bandera del castillo (+500 puntos) y avanza al siguiente Mundo.
+## ✨ Features
 
-## 🚀 Probar en local
+- **1-Player or 2-Player mode**: Play solo (with **3 lives ❤️** and an extra life upon clearing each world) or compete turn-by-turn between two players at different grade levels.
+- **Bilingual interface & math curriculum (`ES / EN`)**: Switch between Spanish and English at any time from the top-right toggle (including mid-question without rerolling), synced automatically with [games.pgarevalo.com](https://games.pgarevalo.com/).
+- **6 playable characters**: Mario, Luigi, Yoshi, Peach, Toad, and Wario.
+- **Customizable grade & topic selector (Grades 1–10 / 1º Primaria → 4º ESO)**:
+  - **Primary School (Grades 1–6 / 1º–6º Primaria)**: Addition and subtraction (vertical place-value layout with colored Th/H/T/O columns), place value and sequences, doubles/triples/halves, times tables, multiplication, division (exact and with remainder), units and time, order of operations, fractions, decimals, percentages, geometry/areas, divisibility, G.C.D., L.C.M., powers, square roots, basic integers, and proportionality.
+  - **Secondary School (Grades 7–10 / 1º–4º ESO)**: Integers, divisibility, fractions, powers and scientific notation, radicals, polynomials and algebraic identities, Ruffini/factoring, linear/quadratic/biquadratic equations, 2×2 linear systems, inequalities, exponentials and logarithms, sequences, functions (lines, parabolas, domains, and asymptotes), Pythagoras and Thales, trigonometry, analytic geometry, statistics, combinatorics, and probability.
+  - All topics for the chosen grade are **selected by default**, with individual toggles and quick **All / None** buttons.
+- **Adaptive timer**: Automatic per grade (30 s in Primary, 45–60 s in ESO) or configurable (`30 s`, `45 s`, `60 s`, or `No limit`).
+- **Up to 50 Worlds across 8 biomes**: Choose tournament lengths of **1, 2, 3, 5, 10, 15, 25, or 50 worlds** (Mushroom Meadow, Crystal Cave, Golden Desert, Enchanted Forest, Frozen Peaks, Cloud Kingdom, Starlit Valley, and Volcanic Boss Fortresses every 5 worlds).
+- **Progressive math difficulty (⭐ Easy → 🔥 Master → 👑 Legend)**: Questions scale across 6 difficulty tiers as you advance through worlds while avoiding consecutive repeats.
+- **Responsive mobile, tablet & PWA design**: Compact HUD, large multitouch on-screen controls, installable web app (`manifest.webmanifest`), fixed 60 Hz physics across 60–144 Hz displays, and automatic preference saving.
+  - **Real hazards in platforming & math**: Hitting an enemy, falling into a pit, answering incorrectly, or running out of time defeats your character (respawning at start or checkpoint) and passes the turn.
+  - **Correct answers** keep your turn going!
+- **In-game math challenges** (4-choice quiz with step-by-step explanations):
+  1. **`?` Blocks**: Award +250 points, coins, and a Super Power-Up on a correct answer.
+  2. **Castle Flag Challenge**: Unlocks the castle flag (+500 points) and advances to the next World.
 
-Con **Node.js**:
+## 🚀 Run Locally
+
+With **Node.js**:
 
 ```bash
 npm start
 ```
 
-O con **Python 3**:
+Or with **Python 3**:
 
 ```bash
 python3 -m http.server 8080
 ```
 
-Después abre en el navegador: **http://localhost:8080**
+Then open **http://localhost:8080** in your browser.
 
-## 🌐 Publicar gratis en GitHub Pages
+## 🌐 Deploy on GitHub Pages
 
-El juego no requiere base de datos ni compilación externa (funciona 100% en el navegador con HTML5 Canvas + Web Audio API):
+The game requires no database or build step (100% browser-based with HTML5 Canvas + Web Audio API):
 
-1. Sube todos los archivos de esta carpeta a un repositorio de GitHub.
-2. En GitHub entra en **Settings → Pages**.
-3. En **Source** elige `Deploy from a branch`, selecciona la rama `main` y la carpeta `/ (root)`, y pulsa **Save**.
-4. ¡En unos segundos tendrás una URL pública para jugar desde cualquier ordenador o tablet!
+1. Push the files in this folder to a GitHub repository.
+2. Open **Settings → Pages** in GitHub.
+3. Under **Source**, choose `Deploy from a branch`, select `main` and `/ (root)`, and click **Save**.
+4. Your game will be live online within seconds on desktop, mobile, and tablet.
