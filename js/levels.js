@@ -2,7 +2,7 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = factory(require('./i18n.js'));
   } else {
-    root.MarioLevels = factory(root.MarioI18n);
+    root.MathJumpLevels = factory(root.MathJumpI18n);
   }
 })(typeof self !== 'undefined' ? self : this, function (I18n) {
   'use strict';
@@ -12,7 +12,7 @@
   const MAX_WORLDS = 50;
 
   const THEMES = [
-    { id: 'overworld', label: 'Pradera Champiñón', labelEn: 'Mushroom Meadow', skyTop: '#5c94fc', skyBottom: '#9ec5ff' },
+    { id: 'overworld', label: 'Pradera Esmeralda', labelEn: 'Emerald Meadow', skyTop: '#5c94fc', skyBottom: '#9ec5ff' },
     { id: 'underground', label: 'Cueva de Cristal', labelEn: 'Crystal Cave', skyTop: '#0d1b3e', skyBottom: '#1c356b' },
     { id: 'desert', label: 'Desierto Dorado', labelEn: 'Golden Desert', skyTop: '#f59e0b', skyBottom: '#fef08a' },
     { id: 'forest', label: 'Bosque Encantado', labelEn: 'Enchanted Forest', skyTop: '#166534', skyBottom: '#86efac' },
@@ -32,7 +32,7 @@
     const en = isEnglish();
     const prefix = en ? `World ${worldNum}` : `Mundo ${worldNum}`;
 
-    if (worldNum === 1) return `${prefix} · ${en ? 'Mushroom Meadow' : 'Pradera Champiñón'}`;
+    if (worldNum === 1) return `${prefix} · ${en ? 'Emerald Meadow' : 'Pradera Esmeralda'}`;
     if (worldNum === 2) return `${prefix} · ${en ? 'Underground Cave' : 'Cueva Subterránea'}`;
     if (worldNum === 3) return `${prefix} · ${en ? 'Starlit Summit' : 'Cumbre Estelar'}`;
     if (worldNum === MAX_WORLDS) return `${prefix} · ${en ? 'Grand Final Fortress' : 'Gran Fortaleza Final'}`;
@@ -98,7 +98,7 @@
       { x: 61 * TILE, y: GROUND_Y - 3 * TILE, type: 'brick' }
     ];
 
-    const pipes = [
+    const pillars = [
       { x: 16 * TILE, y: GROUND_Y - 68, w: 64, h: 68 },
       { x: 38 * TILE, y: GROUND_Y - 84, w: 64, h: 84 },
       { x: 49 * TILE, y: GROUND_Y - 64, w: 64, h: 64 }
@@ -122,15 +122,15 @@
     addCoinArc(55, 3, 1.5);
 
     const enemies = [
-      { x: 14 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: -1.1, minX: 8 * TILE, maxX: 15.5 * TILE, type: 'goomba', alive: true },
-      { x: 29 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: 1.2, minX: 25 * TILE, maxX: 35.5 * TILE, type: 'goomba', alive: true },
-      { x: 43 * TILE, y: GROUND_Y - 38, w: 34, h: 38, vx: -1.3, minX: 41 * TILE, maxX: 45 * TILE, type: 'koopa', alive: true },
-      { x: 56 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: -1.2, minX: 51 * TILE, maxX: 58 * TILE, type: 'goomba', alive: true }
+      { x: 14 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: -1.1, minX: 8 * TILE, maxX: 15.5 * TILE, type: 'slime', alive: true },
+      { x: 29 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: 1.2, minX: 25 * TILE, maxX: 35.5 * TILE, type: 'slime', alive: true },
+      { x: 43 * TILE, y: GROUND_Y - 38, w: 34, h: 38, vx: -1.3, minX: 41 * TILE, maxX: 45 * TILE, type: 'beetle', alive: true },
+      { x: 56 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: -1.2, minX: 51 * TILE, maxX: 58 * TILE, type: 'slime', alive: true }
     ];
 
     return {
       id: 1,
-      name: 'Mundo 1 · Pradera Champiñón',
+      name: 'Mundo 1 · Pradera Esmeralda',
       theme: 'overworld',
       skyTop: '#5c94fc',
       skyBottom: '#9ec5ff',
@@ -141,7 +141,7 @@
       width: lengthTiles * TILE,
       ground,
       blocks,
-      pipes,
+      pillars,
       coins,
       enemies
     };
@@ -182,7 +182,7 @@
       { x: 63 * TILE, y: GROUND_Y - 3 * TILE, type: 'brick' }
     ];
 
-    const pipes = [
+    const pillars = [
       { x: 11 * TILE, y: GROUND_Y - 64, w: 64, h: 64 },
       { x: 28 * TILE, y: GROUND_Y - 80, w: 64, h: 80 },
       { x: 47 * TILE, y: GROUND_Y - 68, w: 64, h: 68 }
@@ -198,11 +198,11 @@
     });
 
     const enemies = [
-      { x: 16 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: -1.2, minX: 13 * TILE, maxX: 18 * TILE, type: 'goomba', alive: true },
-      { x: 26 * TILE, y: GROUND_Y - 38, w: 34, h: 38, vx: 1.35, minX: 21.5 * TILE, maxX: 27.2 * TILE, type: 'koopa', alive: true },
-      { x: 36 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: -1.3, minX: 30 * TILE, maxX: 38 * TILE, type: 'goomba', alive: true },
-      { x: 45 * TILE, y: GROUND_Y - 38, w: 34, h: 38, vx: 1.35, minX: 42.5 * TILE, maxX: 46.2 * TILE, type: 'koopa', alive: true },
-      { x: 58 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: -1.25, minX: 56 * TILE, maxX: 60.2 * TILE, type: 'goomba', alive: true }
+      { x: 16 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: -1.2, minX: 13 * TILE, maxX: 18 * TILE, type: 'slime', alive: true },
+      { x: 26 * TILE, y: GROUND_Y - 38, w: 34, h: 38, vx: 1.35, minX: 21.5 * TILE, maxX: 27.2 * TILE, type: 'beetle', alive: true },
+      { x: 36 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: -1.3, minX: 30 * TILE, maxX: 38 * TILE, type: 'slime', alive: true },
+      { x: 45 * TILE, y: GROUND_Y - 38, w: 34, h: 38, vx: 1.35, minX: 42.5 * TILE, maxX: 46.2 * TILE, type: 'beetle', alive: true },
+      { x: 58 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: -1.25, minX: 56 * TILE, maxX: 60.2 * TILE, type: 'slime', alive: true }
     ];
 
     return {
@@ -218,7 +218,7 @@
       width: lengthTiles * TILE,
       ground,
       blocks,
-      pipes,
+      pillars,
       coins,
       enemies
     };
@@ -264,7 +264,7 @@
       { x: 65 * TILE, y: GROUND_Y - 4 * TILE, type: 'brick' }
     ];
 
-    const pipes = [
+    const pillars = [
       { x: 20 * TILE, y: GROUND_Y - 68, w: 64, h: 68 },
       { x: 37 * TILE, y: GROUND_Y - 76, w: 64, h: 76 },
       { x: 54 * TILE, y: GROUND_Y - 68, w: 64, h: 68 }
@@ -281,10 +281,10 @@
     }
 
     const enemies = [
-      { x: 14 * TILE, y: GROUND_Y - 38, w: 34, h: 38, vx: -1.35, minX: 8 * TILE, maxX: 16 * TILE, type: 'koopa', alive: true },
-      { x: 26 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: 1.35, minX: 22 * TILE, maxX: 32.5 * TILE, type: 'goomba', alive: true },
-      { x: 43 * TILE, y: GROUND_Y - 38, w: 34, h: 38, vx: -1.45, minX: 41 * TILE, maxX: 49.5 * TILE, type: 'koopa', alive: true },
-      { x: 59 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: -1.35, minX: 56 * TILE, maxX: 61 * TILE, type: 'goomba', alive: true }
+      { x: 14 * TILE, y: GROUND_Y - 38, w: 34, h: 38, vx: -1.35, minX: 8 * TILE, maxX: 16 * TILE, type: 'beetle', alive: true },
+      { x: 26 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: 1.35, minX: 22 * TILE, maxX: 32.5 * TILE, type: 'slime', alive: true },
+      { x: 43 * TILE, y: GROUND_Y - 38, w: 34, h: 38, vx: -1.45, minX: 41 * TILE, maxX: 49.5 * TILE, type: 'beetle', alive: true },
+      { x: 59 * TILE, y: GROUND_Y - 34, w: 34, h: 34, vx: -1.35, minX: 56 * TILE, maxX: 61 * TILE, type: 'slime', alive: true }
     ];
 
     return {
@@ -300,7 +300,7 @@
       width: lengthTiles * TILE,
       ground,
       blocks,
-      pipes,
+      pillars,
       coins,
       enemies
     };
@@ -354,27 +354,27 @@
       if (!isPit(t)) ground.push({ x: t * TILE, y: GROUND_Y, w: TILE, h: 80 });
     }
 
-    // 2. Tuberías sobre terreno sólido con margen seguro de fosos y checkpoint
-    const pipes = [];
-    const pipeTileOccupied = new Set();
-    const pipeCount = Math.min(5, 3 + Math.floor(worldNum / 16));
-    const pipeZoneStep = Math.floor((stairStart - 16) / pipeCount);
+    // 2. Pilares sobre terreno sólido con margen seguro de fosos y checkpoint
+    const pillars = [];
+    const pillarTileOccupied = new Set();
+    const pillarCount = Math.min(5, 3 + Math.floor(worldNum / 16));
+    const pillarZoneStep = Math.floor((stairStart - 16) / pillarCount);
 
-    for (let i = 0; i < pipeCount; i++) {
-      const pMin = 10 + i * pipeZoneStep;
-      const pMax = Math.min(stairStart - 5, pMin + pipeZoneStep - 3);
+    for (let i = 0; i < pillarCount; i++) {
+      const pMin = 10 + i * pillarZoneStep;
+      const pMax = Math.min(stairStart - 5, pMin + pillarZoneStep - 3);
       for (let attempt = 0; attempt < 10; attempt++) {
         const pt = rngInt(rng, pMin, Math.max(pMin, pMax));
         const nearCp = pt >= cpTile - 3 && pt <= cpTile + 3;
         const solidCheck = !isPit(pt - 1) && !isPit(pt) && !isPit(pt + 1) && !isPit(pt + 2);
-        const free = !pipeTileOccupied.has(pt) && !pipeTileOccupied.has(pt + 1) && !pipeTileOccupied.has(pt - 1);
+        const free = !pillarTileOccupied.has(pt) && !pillarTileOccupied.has(pt + 1) && !pillarTileOccupied.has(pt - 1);
         if (!nearCp && solidCheck && free) {
           const h = rngInt(rng, 58, Math.min(88, 66 + Math.floor(worldNum * 0.5)));
-          pipes.push({ x: pt * TILE, y: GROUND_Y - h, w: 64, h });
-          pipeTileOccupied.add(pt - 1);
-          pipeTileOccupied.add(pt);
-          pipeTileOccupied.add(pt + 1);
-          pipeTileOccupied.add(pt + 2);
+          pillars.push({ x: pt * TILE, y: GROUND_Y - h, w: 64, h });
+          pillarTileOccupied.add(pt - 1);
+          pillarTileOccupied.add(pt);
+          pillarTileOccupied.add(pt + 1);
+          pillarTileOccupied.add(pt + 2);
           break;
         }
       }
@@ -386,7 +386,7 @@
     const addBlock = (tileX, heightTiles, type) => {
       const key = `${tileX}_${heightTiles}`;
       if (blockOccupied.has(key)) return;
-      if (heightTiles <= 3 && pipeTileOccupied.has(tileX)) return;
+      if (heightTiles <= 3 && pillarTileOccupied.has(tileX)) return;
       blockOccupied.add(key);
       blocks.push({ x: tileX * TILE, y: GROUND_Y - heightTiles * TILE, type });
     };
@@ -395,7 +395,7 @@
     const qStep = Math.floor((stairStart - 10) / qCount);
     for (let i = 0; i < qCount; i++) {
       const baseT = Math.min(stairStart - 3, 6 + i * qStep + rngInt(rng, 0, Math.max(1, qStep - 4)));
-      if (pipeTileOccupied.has(baseT)) continue;
+      if (pillarTileOccupied.has(baseT)) continue;
       if (i % 2 === 0) {
         addBlock(baseT - 1, 3, 'brick');
         addBlock(baseT, 3, 'question');
@@ -405,7 +405,7 @@
         }
       } else {
         addBlock(baseT, 3, 'question');
-        if (rng() < 0.5 && !pipeTileOccupied.has(baseT + 1)) {
+        if (rng() < 0.5 && !pillarTileOccupied.has(baseT + 1)) {
           addBlock(baseT + 1, 3, 'question');
         }
       }
@@ -443,10 +443,10 @@
       }
     }
 
-    // 5. Enemigos sobre segmentos sólidos continuos (nunca caen en fosos ni chocan con tuberías)
+    // 5. Enemigos sobre segmentos sólidos continuos (nunca caen en fosos ni chocan con pilares)
     const solidSegments = [];
     let segStart = null;
-    const isBlockedGround = t => isPit(t) || pipeTileOccupied.has(t);
+    const isBlockedGround = t => isPit(t) || pillarTileOccupied.has(t);
     for (let t = 9; t < stairStart - 1; t++) {
       if (!isBlockedGround(t)) {
         if (segStart === null) segStart = t;
@@ -462,7 +462,7 @@
     const enemies = [];
     const maxEnemies = Math.min(8, 4 + Math.floor(worldNum / 10));
     const baseSpeed = Math.min(2.1, 1.15 + worldNum * 0.02);
-    const koopaChance = Math.min(0.7, 0.3 + worldNum * 0.01);
+    const beetleChance = Math.min(0.7, 0.3 + worldNum * 0.01);
 
     for (let idx = 0; idx < solidSegments.length && enemies.length < maxEnemies; idx++) {
       const [sA, sB] = solidSegments[idx];
@@ -477,8 +477,8 @@
         else continue;
       }
 
-      const isKoopa = rng() < koopaChance;
-      const h = isKoopa ? 38 : 34;
+      const isBeetle = rng() < beetleChance;
+      const h = isBeetle ? 38 : 34;
       const spd = Number((baseSpeed + rng() * 0.25).toFixed(2));
       const spawnTile = Math.floor((leftT + rightT) / 2);
       enemies.push({
@@ -489,7 +489,7 @@
         vx: rng() < 0.5 ? -spd : spd,
         minX: leftT * TILE + 4,
         maxX: (rightT + 1) * TILE - 4,
-        type: isKoopa ? 'koopa' : 'goomba',
+        type: isBeetle ? 'beetle' : 'slime',
         alive: true
       });
     }
@@ -513,7 +513,7 @@
       width: lengthTiles * TILE,
       ground,
       blocks,
-      pipes,
+      pillars,
       coins,
       enemies
     };

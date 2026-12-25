@@ -7,11 +7,11 @@
       require('./math-eso.js')
     );
   } else {
-    root.MarioMath = factory(
-      root.MarioI18n,
-      root.MarioMathCore,
-      root.MarioMathPrimaria,
-      root.MarioMathESO
+    root.MathJumpMath = factory(
+      root.MathJumpI18n,
+      root.MathJumpMathCore,
+      root.MathJumpMathPrimaria,
+      root.MathJumpMathESO
     );
   }
 })(typeof self !== 'undefined' ? self : this, function (I18n, C, Primaria, ESO) {

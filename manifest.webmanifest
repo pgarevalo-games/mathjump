@@ -1,7 +1,7 @@
 {
-  "name": "Super Mario Mates",
-  "short_name": "Mario Mates",
-  "description": "Juego web educativo para practicar matemáticas de 1º de Primaria a 4º de ESO.",
+  "name": "Math Jump",
+  "short_name": "Math Jump",
+  "description": "Educational 2D platformer game to practice math from Grade 1 to Grade 10 (1º Primaria to 4º ESO).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -15,7 +15,7 @@
       "type": "image/png"
     },
     {
-      "src": "assets/supermariomates-icon.png",
+      "src": "assets/mathjump-icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

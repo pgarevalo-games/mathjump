@@ -1,9 +1,9 @@
 :root {
   --sky-top: #5c94fc;
   --sky-bottom: #a3c9ff;
-  --mario-red: #e52521;
-  --mario-red-dark: #a61411;
-  --luigi-green: #2eb82e;
+  --hero-red: #e52521;
+  --hero-red-dark: #a61411;
+  --hero-green: #2eb82e;
   --coin-gold: #ffd700;
   --block-orange: #ffb300;
   --brick-brown: #c84c0c;
@@ -136,7 +136,7 @@ input {
 
 .logo-pill {
   display: inline-block;
-  background: var(--mario-red);
+  background: var(--hero-red);
   color: #fff;
   font-size: clamp(1.05rem, 4.4vw, 2rem);
   font-weight: 900;
@@ -144,7 +144,7 @@ input {
   padding: 8px 18px;
   border-radius: 16px;
   border: 4px solid #2b1d0e;
-  box-shadow: 0 5px 0 var(--mario-red-dark);
+  box-shadow: 0 5px 0 var(--hero-red-dark);
   text-shadow: 2px 2px 0 #000;
   max-width: 100%;
   white-space: nowrap;
@@ -213,11 +213,11 @@ input {
 }
 
 .player-setup-box.p1-box {
-  border-top: 8px solid var(--mario-red);
+  border-top: 8px solid var(--hero-red);
 }
 
 .player-setup-box.p2-box {
-  border-top: 8px solid var(--luigi-green);
+  border-top: 8px solid var(--hero-green);
 }
 
 .setup-box-header {
@@ -431,7 +431,7 @@ input {
 }
 
 .btn-primary {
-  background: var(--luigi-green);
+  background: var(--hero-green);
   color: #fff;
   font-size: 1.18rem;
   font-weight: 900;
@@ -526,7 +526,7 @@ input {
 }
 
 .hud-card.active-player .hud-turn-pill {
-  background: var(--mario-red);
+  background: var(--hero-red);
   color: #fff;
 }
 
@@ -660,7 +660,7 @@ input {
 .turn-box h2 {
   font-size: 1.7rem;
   margin: 6px 0;
-  color: var(--mario-red);
+  color: var(--hero-red);
 }
 
 .turn-box p {
@@ -1076,7 +1076,7 @@ input {
   font-size: 3.4rem;
   font-weight: 400;
   line-height: 1;
-  color: var(--mario-red);
+  color: var(--hero-red);
 }
 
 .sys-eqs {
@@ -1093,7 +1093,7 @@ input {
 
 .op-sym {
   font-size: 1.8rem;
-  color: var(--mario-red);
+  color: var(--hero-red);
 }
 
 /* 4 Opciones Tipo Test */

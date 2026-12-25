@@ -43,5 +43,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`\n🍄 Super Mario Mates listo en: http://localhost:${PORT}\n`);
+  console.log(`\n⭐ Math Jump ready at: http://localhost:${PORT}\n`);
 });

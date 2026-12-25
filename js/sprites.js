@@ -2,80 +2,83 @@
   'use strict';
 
   const CHARACTERS = {
-    mario: {
-      id: 'mario',
-      name: 'Mario',
-      emoji: '🍄',
+    blaze: {
+      id: 'blaze',
+      name: 'Blaze',
+      emoji: '⚡',
       hat: '#e52521',
       shirt: '#e52521',
-      overalls: '#1958d1',
+      pants: '#1958d1',
       skin: '#ffcc99',
-      shoes: '#6b3710',
-      badge: 'M',
-      accent: '#ffd700'
+      shoes: '#3b2412',
+      badge: 'B',
+      accent: '#ffd700',
+      archetype: 'runner'
     },
-    luigi: {
-      id: 'luigi',
-      name: 'Luigi',
-      emoji: '💚',
+    sprout: {
+      id: 'sprout',
+      name: 'Sprout',
+      emoji: '🌿',
       hat: '#2eb82e',
-      shirt: '#2eb82e',
-      overalls: '#183f9e',
-      skin: '#ffcc99',
-      shoes: '#5b3111',
-      badge: 'L',
-      accent: '#7dff7d'
-    },
-    yoshi: {
-      id: 'yoshi',
-      name: 'Yoshi',
-      emoji: '🦖',
-      hat: '#58d828',
-      shirt: '#ffffff',
-      overalls: '#58d828',
-      skin: '#58d828',
-      shoes: '#ff7018',
-      badge: 'Y',
-      accent: '#e52521',
-      isDino: true
-    },
-    peach: {
-      id: 'peach',
-      name: 'Peach',
-      emoji: '👑',
-      hat: '#ffd700',
-      shirt: '#ff7eb9',
-      overalls: '#ff4da6',
+      shirt: '#22c55e',
+      pants: '#14532d',
       skin: '#ffe0bd',
-      shoes: '#d92672',
-      badge: 'P',
-      accent: '#00c8ff',
-      isRoyal: true
+      shoes: '#6b3710',
+      badge: 'S',
+      accent: '#a7f3d0',
+      archetype: 'explorer'
     },
-    toad: {
-      id: 'toad',
-      name: 'Toad',
-      emoji: '🍄',
-      hat: '#ffffff',
-      shirt: '#2055d8',
-      overalls: '#ffffff',
-      skin: '#ffd4a3',
-      shoes: '#703b14',
-      badge: 'T',
-      accent: '#e52521',
-      isMushroomHead: true
+    rex: {
+      id: 'rex',
+      name: 'Rex',
+      emoji: '🦖',
+      hat: '#4ade80',
+      shirt: '#fef08a',
+      pants: '#22c55e',
+      skin: '#22c55e',
+      shoes: '#ea580c',
+      badge: 'R',
+      accent: '#f97316',
+      archetype: 'dragon'
     },
-    wario: {
-      id: 'wario',
-      name: 'Wario',
-      emoji: '⚡',
-      hat: '#ffd800',
-      shirt: '#ffd800',
-      overalls: '#7b1fa2',
-      skin: '#ffca99',
-      shoes: '#2b9e2b',
-      badge: 'W',
-      accent: '#ffd800'
+    nova: {
+      id: 'nova',
+      name: 'Nova',
+      emoji: '⭐',
+      hat: '#7c3aed',
+      shirt: '#ec4899',
+      pants: '#be185d',
+      skin: '#ffe4c4',
+      shoes: '#9d174d',
+      badge: 'N',
+      accent: '#ffd700',
+      archetype: 'mage'
+    },
+    bit: {
+      id: 'bit',
+      name: 'Bit',
+      emoji: '🤖',
+      hat: '#2563eb',
+      shirt: '#e2e8f0',
+      pants: '#1d4ed8',
+      skin: '#cbd5e1',
+      shoes: '#0f172a',
+      badge: 'I',
+      accent: '#38bdf8',
+      archetype: 'robot'
+    },
+    finn: {
+      id: 'finn',
+      name: 'Finn',
+      emoji: '🦊',
+      hat: '#f59e0b',
+      shirt: '#7c3aed',
+      pants: '#f59e0b',
+      skin: '#fb923c',
+      shoes: '#4c1d95',
+      badge: 'F',
+      accent: '#fef3c7',
+      archetype: 'fox'
     }
   };
 
@@ -89,8 +92,21 @@
     ctx.closePath();
   }
 
+  function drawStar(ctx, cx, cy, outerR, innerR, points = 5) {
+    ctx.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const angle = (Math.PI * i) / points - Math.PI / 2;
+      const x = cx + Math.cos(angle) * r;
+      const y = cy + Math.sin(angle) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+
   function drawCharacter(ctx, charId, x, y, w, h, opts = {}) {
-    const ch = CHARACTERS[charId] || CHARACTERS.mario;
+    const ch = CHARACTERS[charId] || CHARACTERS.blaze;
     const facing = opts.facing || 1;
     const walkPhase = opts.walkPhase || 0;
     const jumping = !!opts.jumping;
@@ -102,10 +118,10 @@
     ctx.translate(x + w / 2, y + h / 2);
     if (facing < 0) ctx.scale(-1, 1);
 
-    // Aura dorada si tiene superpoder matemático activo
+    // Golden aura when math super power is active
     if (powered) {
       ctx.save();
-      ctx.fillStyle = 'rgba(255, 224, 51, 0.35)';
+      ctx.fillStyle = 'rgba(255, 224, 51, 0.36)';
       ctx.beginPath();
       ctx.arc(0, 0, Math.max(w, h) * 0.68, 0, Math.PI * 2);
       ctx.fill();
@@ -114,76 +130,183 @@
 
     const legSwing = jumping ? 5 : Math.sin(walkPhase * 0.35) * 4;
 
-    if (ch.isDino) {
-      // YOSHI adorable
-      // Cola y montura roja
+    if (ch.archetype === 'dragon') {
+      // Friendly pixel dragon with tiny sky wings
       ctx.fillStyle = ch.skin;
       ctx.beginPath();
-      ctx.moveTo(-w * 0.25, h * 0.12);
-      ctx.lineTo(-w * 0.52, h * 0.02);
+      ctx.moveTo(-w * 0.24, h * 0.14);
+      ctx.lineTo(-w * 0.52, h * 0.04);
       ctx.lineTo(-w * 0.28, h * 0.28);
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = '#e52521';
+      // Tiny sky-blue wing
+      ctx.fillStyle = '#38bdf8';
       ctx.beginPath();
-      ctx.arc(-w * 0.22, h * 0.02, w * 0.16, 0, Math.PI * 2);
+      ctx.moveTo(-w * 0.16, -h * 0.04);
+      ctx.lineTo(-w * 0.44, -h * 0.20);
+      ctx.lineTo(-w * 0.22, h * 0.10);
+      ctx.closePath();
       ctx.fill();
 
-      // Cuerpo verde y barriguita blanca
+      // Body & cream belly
       ctx.fillStyle = ch.skin;
-      roundRect(ctx, -w * 0.26, -h * 0.08, w * 0.46, h * 0.42, 8);
+      roundRect(ctx, -w * 0.26, -h * 0.08, w * 0.48, h * 0.42, 8);
       ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      roundRect(ctx, -w * 0.06, -h * 0.02, w * 0.24, h * 0.32, 6);
+      ctx.fillStyle = ch.shirt;
+      roundRect(ctx, -w * 0.04, -h * 0.02, w * 0.24, h * 0.30, 6);
       ctx.fill();
 
-      // Cabeza y gran hocico redondeado
+      // Head & friendly snout
       ctx.fillStyle = ch.skin;
       ctx.beginPath();
       ctx.arc(-w * 0.02, -h * 0.22, w * 0.24, 0, Math.PI * 2);
-      ctx.arc(w * 0.24, -h * 0.18, w * 0.22, 0, Math.PI * 2);
+      ctx.arc(w * 0.22, -h * 0.18, w * 0.20, 0, Math.PI * 2);
       ctx.fill();
 
-      // Crestas naranjas
-      ctx.fillStyle = '#ff5722';
+      // Spiky golden horns
+      ctx.fillStyle = ch.accent;
       ctx.beginPath();
-      ctx.arc(-w * 0.24, -h * 0.30, 4, 0, Math.PI * 2);
-      ctx.arc(-w * 0.28, -h * 0.16, 4, 0, Math.PI * 2);
+      ctx.moveTo(-w * 0.18, -h * 0.36);
+      ctx.lineTo(-w * 0.26, -h * 0.50);
+      ctx.lineTo(-w * 0.06, -h * 0.40);
+      ctx.closePath();
       ctx.fill();
 
-      // Ojos blancos grandes y pupila
+      // Eye
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.ellipse(w * 0.03, -h * 0.34, 5, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(w * 0.05, -h * 0.28, 4.5, 6, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#111';
       ctx.beginPath();
-      ctx.arc(w * 0.05, -h * 0.34, 2.5, 0, Math.PI * 2);
+      ctx.arc(w * 0.07, -h * 0.28, 2.3, 0, Math.PI * 2);
       ctx.fill();
 
-      // Botas naranjas
+      // Boots
       ctx.fillStyle = ch.shoes;
       roundRect(ctx, -w * 0.22 - legSwing * 0.5, h * 0.30, 12, 9, 4);
       ctx.fill();
       roundRect(ctx, w * 0.04 + legSwing * 0.5, h * 0.30, 12, 9, 4);
       ctx.fill();
-    } else {
-      // Piernas / Zapatos
+    } else if (ch.archetype === 'robot') {
+      // Adorable retro arcade robot
       ctx.fillStyle = ch.shoes;
-      roundRect(ctx, -w * 0.32 - legSwing * 0.5, h * 0.30, 12, 9, 4);
+      roundRect(ctx, -w * 0.28 - legSwing * 0.5, h * 0.30, 11, 9, 3);
+      ctx.fill();
+      roundRect(ctx, w * 0.05 + legSwing * 0.5, h * 0.30, 11, 9, 3);
+      ctx.fill();
+
+      // Chassis
+      ctx.fillStyle = ch.pants;
+      roundRect(ctx, -w * 0.28, -h * 0.04, w * 0.56, h * 0.36, 6);
+      ctx.fill();
+      ctx.fillStyle = ch.shirt;
+      roundRect(ctx, -w * 0.18, h * 0.04, w * 0.36, h * 0.20, 4);
+      ctx.fill();
+      ctx.fillStyle = '#ffd700';
+      ctx.beginPath();
+      ctx.arc(0, h * 0.14, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head box & antenna
+      ctx.fillStyle = ch.shirt;
+      roundRect(ctx, -w * 0.30, -h * 0.40, w * 0.60, h * 0.34, 7);
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Glowing visor screen
+      ctx.fillStyle = '#0f172a';
+      roundRect(ctx, -w * 0.18, -h * 0.33, w * 0.42, h * 0.18, 4);
+      ctx.fill();
+      ctx.fillStyle = ch.accent;
+      ctx.beginPath();
+      ctx.arc(-w * 0.03, -h * 0.24, 3, 0, Math.PI * 2);
+      ctx.arc(w * 0.13, -h * 0.24, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Antenna
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -h * 0.40);
+      ctx.lineTo(0, -h * 0.50);
+      ctx.stroke();
+      ctx.fillStyle = '#ffd700';
+      ctx.beginPath();
+      ctx.arc(0, -h * 0.51, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (ch.archetype === 'fox') {
+      // Playful arcade fox with bushy tail & scarf
+      ctx.fillStyle = ch.skin;
+      ctx.beginPath();
+      ctx.ellipse(-w * 0.34, h * 0.14, 9, 5, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-w * 0.44, h * 0.10, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Boots
+      ctx.fillStyle = ch.shoes;
+      roundRect(ctx, -w * 0.28 - legSwing * 0.5, h * 0.30, 11, 9, 4);
+      ctx.fill();
+      roundRect(ctx, w * 0.04 + legSwing * 0.5, h * 0.30, 11, 9, 4);
+      ctx.fill();
+
+      // Tunic & scarf
+      ctx.fillStyle = ch.shirt;
+      roundRect(ctx, -w * 0.26, -h * 0.04, w * 0.52, h * 0.36, 7);
+      ctx.fill();
+      ctx.fillStyle = '#fef3c7';
+      roundRect(ctx, -w * 0.22, -h * 0.06, w * 0.44, 6, 3);
+      ctx.fill();
+
+      // Fox head
+      ctx.fillStyle = ch.skin;
+      ctx.beginPath();
+      ctx.arc(0, -h * 0.22, w * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pointed ears
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.24, -h * 0.32);
+      ctx.lineTo(-w * 0.18, -h * 0.52);
+      ctx.lineTo(-w * 0.04, -h * 0.38);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(w * 0.04, -h * 0.38);
+      ctx.lineTo(w * 0.18, -h * 0.52);
+      ctx.lineTo(w * 0.24, -h * 0.32);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cream muzzle & nose
+      ctx.fillStyle = '#fff7ed';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.14, -h * 0.16, 7, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(w * 0.24, -h * 0.18, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(w * 0.08, -h * 0.26, 2.2, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Humanoid arcade heroes: Blaze (runner), Sprout (explorer), Nova (star-mage)
+      ctx.fillStyle = ch.shoes;
+      roundRect(ctx, -w * 0.30 - legSwing * 0.5, h * 0.30, 12, 9, 4);
       ctx.fill();
       roundRect(ctx, w * 0.04 + legSwing * 0.5, h * 0.30, 12, 9, 4);
       ctx.fill();
 
-      // Cuerpo / Peto o vestido
-      if (ch.isRoyal) {
-        // Vestido de Peach + cabello rubio
-        ctx.fillStyle = '#ffd54f';
-        roundRect(ctx, -w * 0.36, -h * 0.24, w * 0.35, h * 0.34, 6);
-        ctx.fill();
-
-        ctx.fillStyle = ch.overalls;
+      if (ch.archetype === 'mage') {
+        // Star-mage robe
+        ctx.fillStyle = ch.pants;
         ctx.beginPath();
         ctx.moveTo(-w * 0.24, -h * 0.04);
         ctx.lineTo(w * 0.24, -h * 0.04);
@@ -196,89 +319,98 @@
         roundRect(ctx, -w * 0.22, -h * 0.08, w * 0.44, h * 0.22, 6);
         ctx.fill();
       } else {
-        // Camiseta y peto clásico
+        // Cape tail for Blaze
+        if (ch.archetype === 'runner') {
+          ctx.fillStyle = '#ffd700';
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.20, -h * 0.04);
+          ctx.lineTo(-w * 0.46, h * 0.16);
+          ctx.lineTo(-w * 0.18, h * 0.22);
+          ctx.closePath();
+          ctx.fill();
+        }
         ctx.fillStyle = ch.shirt;
-        roundRect(ctx, -w * 0.30, -h * 0.06, w * 0.60, h * 0.28, 6);
+        roundRect(ctx, -w * 0.28, -h * 0.06, w * 0.56, h * 0.24, 6);
         ctx.fill();
 
-        ctx.fillStyle = ch.overalls;
-        roundRect(ctx, -w * 0.22, h * 0.02, w * 0.44, h * 0.30, 5);
+        ctx.fillStyle = ch.pants;
+        roundRect(ctx, -w * 0.24, h * 0.10, w * 0.48, h * 0.22, 5);
         ctx.fill();
 
-        // Botones amarillos del peto
-        ctx.fillStyle = '#ffd700';
-        ctx.beginPath();
-        ctx.arc(-w * 0.08, h * 0.10, 2.5, 0, Math.PI * 2);
-        ctx.arc(w * 0.10, h * 0.10, 2.5, 0, Math.PI * 2);
-        ctx.fill();
+        // Belt & star buckle
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-w * 0.25, h * 0.09, w * 0.50, 4);
+        ctx.fillStyle = ch.accent;
+        ctx.fillRect(-3, h * 0.08, 6, 6);
       }
 
-      // Cabeza
+      // Head
       ctx.fillStyle = ch.skin;
       ctx.beginPath();
       ctx.arc(0, -h * 0.20, w * 0.26, 0, Math.PI * 2);
       ctx.fill();
 
-      // Nariz y ojos
-      ctx.fillStyle = ch.skin;
-      ctx.beginPath();
-      ctx.arc(w * 0.22, -h * 0.18, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-
+      // Expressive eyes & smile
       ctx.fillStyle = '#111';
       ctx.beginPath();
-      ctx.ellipse(w * 0.10, -h * 0.24, 2.3, 3.8, 0, 0, Math.PI * 2);
+      ctx.ellipse(w * 0.10, -h * 0.23, 2.3, 3.6, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(w * 0.08, -h * 0.15, 4, 0.2, Math.PI * 0.85);
+      ctx.stroke();
 
-      // Bigote para Mario, Luigi y Wario
-      if (!ch.isRoyal && !ch.isMushroomHead) {
-        ctx.fillStyle = '#3e1f0d';
-        roundRect(ctx, w * 0.04, -h * 0.14, 12, 4, 2);
-        ctx.fill();
-      }
-
-      // Sombrero / Corona / Gorro champiñón
-      if (ch.isMushroomHead) {
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.ellipse(0, -h * 0.36, w * 0.40, h * 0.20, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#e52521';
-        ctx.beginPath();
-        ctx.arc(-w * 0.18, -h * 0.37, 5, 0, Math.PI * 2);
-        ctx.arc(w * 0.16, -h * 0.37, 5, 0, Math.PI * 2);
-        ctx.arc(0, -h * 0.44, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (ch.isRoyal) {
-        // Corona dorada de Peach
-        ctx.fillStyle = '#ffd700';
-        ctx.beginPath();
-        ctx.moveTo(-10, -h * 0.38);
-        ctx.lineTo(-10, -h * 0.50);
-        ctx.lineTo(-4, -h * 0.43);
-        ctx.lineTo(0, -h * 0.52);
-        ctx.lineTo(4, -h * 0.43);
-        ctx.lineTo(10, -h * 0.50);
-        ctx.lineTo(10, -h * 0.38);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#00b0ff';
-        ctx.beginPath();
-        ctx.arc(0, -h * 0.43, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // Gorra con visera
+      if (ch.archetype === 'mage') {
+        // Pointed star-mage hat
         ctx.fillStyle = ch.hat;
         ctx.beginPath();
-        ctx.arc(0, -h * 0.31, w * 0.27, Math.PI, 0);
+        ctx.ellipse(0, -h * 0.34, w * 0.40, 5, 0, 0, Math.PI * 2);
         ctx.fill();
-        roundRect(ctx, -w * 0.26, -h * 0.34, w * 0.64, 6, 3);
-        ctx.fill();
-
-        // Insignia blanca
-        ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(w * 0.05, -h * 0.38, 4.5, 0, Math.PI * 2);
+        ctx.moveTo(-w * 0.26, -h * 0.34);
+        ctx.lineTo(-w * 0.04, -h * 0.56);
+        ctx.lineTo(w * 0.24, -h * 0.34);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffd700';
+        drawStar(ctx, 2, -h * 0.41, 4.5, 2, 5);
+        ctx.fill();
+      } else if (ch.archetype === 'explorer') {
+        // Explorer hood with cute leaf sprout on top
+        ctx.fillStyle = ch.hat;
+        ctx.beginPath();
+        ctx.arc(0, -h * 0.26, w * 0.28, Math.PI * 0.9, Math.PI * 2.1);
+        ctx.fill();
+        // Sprout leaf
+        ctx.strokeStyle = '#15803d';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -h * 0.40);
+        ctx.lineTo(0, -h * 0.50);
+        ctx.stroke();
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.ellipse(5, -h * 0.50, 6, 3.2, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Blaze spiky hair & crimson headband
+        ctx.fillStyle = '#3b2412';
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.26, -h * 0.28);
+        ctx.lineTo(-w * 0.18, -h * 0.46);
+        ctx.lineTo(-w * 0.04, -h * 0.36);
+        ctx.lineTo(w * 0.08, -h * 0.48);
+        ctx.lineTo(w * 0.24, -h * 0.30);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = ch.hat;
+        roundRect(ctx, -w * 0.27, -h * 0.33, w * 0.54, 6, 3);
+        ctx.fill();
+        // Headband lightning emblem
+        ctx.fillStyle = '#ffd700';
+        ctx.beginPath();
+        ctx.arc(w * 0.08, -h * 0.30, 2.5, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -292,66 +424,75 @@
     ctx.translate(x + w / 2, y + h / 2);
     const step = Math.sin(time * 0.012) * 3;
 
-    if (type === 'koopa') {
-      // Koopa Troopa (tortuga verde)
+    if (type === 'beetle') {
+      // Armored teal-and-gold arcade beetle
       if (vx > 0) ctx.scale(-1, 1);
-      // Caparazón verde
-      ctx.fillStyle = '#26a63a';
+      // Shell
+      ctx.fillStyle = '#0d9488';
       ctx.beginPath();
-      ctx.ellipse(2, 2, w * 0.36, h * 0.32, 0, 0, Math.PI * 2);
+      ctx.ellipse(2, 2, w * 0.40, h * 0.32, 0, Math.PI, 0);
+      ctx.lineTo(w * 0.42, h * 0.22);
+      ctx.lineTo(-w * 0.38, h * 0.22);
+      ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = '#ffffff';
+      ctx.strokeStyle = '#134e4a';
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Cabeza amarilla
-      ctx.fillStyle = '#ffd54f';
+      // Golden armor stripe & dorsal spike
+      ctx.fillStyle = '#fbbf24';
       ctx.beginPath();
-      ctx.arc(-w * 0.28, -h * 0.18, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#111';
-      ctx.beginPath();
-      ctx.arc(-w * 0.33, -h * 0.21, 2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Zapatillas
-      ctx.fillStyle = '#ff9800';
-      roundRect(ctx, -10 + step, h * 0.28, 9, 6, 3);
-      ctx.fill();
-      roundRect(ctx, 2 - step, h * 0.28, 9, 6, 3);
-      ctx.fill();
-    } else {
-      // Goomba clásico
-      // Pies negros caminando
-      ctx.fillStyle = '#22140b';
-      roundRect(ctx, -12 + step, h * 0.26, 10, 7, 3);
-      ctx.fill();
-      roundRect(ctx, 2 - step, h * 0.26, 10, 7, 3);
-      ctx.fill();
-
-      // Tallo crema
-      ctx.fillStyle = '#ffe0b2';
-      roundRect(ctx, -8, h * 0.04, 16, 10, 4);
-      ctx.fill();
-
-      // Cabeza marrón champiñón
-      ctx.fillStyle = '#a84b18';
-      ctx.beginPath();
-      ctx.moveTo(-w * 0.46, h * 0.08);
-      ctx.quadraticCurveTo(0, -h * 0.72, w * 0.46, h * 0.08);
+      ctx.moveTo(-4, -h * 0.26);
+      ctx.lineTo(2, -h * 0.44);
+      ctx.lineTo(8, -h * 0.26);
       ctx.closePath();
       ctx.fill();
 
-      // Ojos enfadados simpáticos
+      // Glowing visor eye
+      ctx.fillStyle = '#0f172a';
+      roundRect(ctx, -w * 0.34, -4, 12, 8, 3);
+      ctx.fill();
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(-w * 0.22, 0, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Scuttling feet
+      ctx.fillStyle = '#fbbf24';
+      roundRect(ctx, -11 + step, h * 0.24, 9, 6, 3);
+      ctx.fill();
+      roundRect(ctx, 2 - step, h * 0.24, 9, 6, 3);
+      ctx.fill();
+    } else {
+      // Bouncy purple arcade slime
+      const squish = Math.sin(time * 0.012) * 2;
+      ctx.fillStyle = '#7e22ce';
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.46 - squish * 0.5, h * 0.38);
+      ctx.quadraticCurveTo(-w * 0.44, -h * 0.46 + squish, 0, -h * 0.46 + squish);
+      ctx.quadraticCurveTo(w * 0.44, -h * 0.46 + squish, w * 0.46 + squish * 0.5, h * 0.38);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#3b0764';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Glossy highlight
+      ctx.fillStyle = 'rgba(233, 213, 255, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(-6, -h * 0.22 + squish, 5, 3, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Feisty eyes
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.ellipse(-5, -3, 3.2, 5, 0, 0, Math.PI * 2);
-      ctx.ellipse(5, -3, 3.2, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(-5, 0, 3.4, 4.6, 0, 0, Math.PI * 2);
+      ctx.ellipse(5, 0, 3.4, 4.6, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#111';
       ctx.beginPath();
-      ctx.arc(-4, -2, 1.8, 0, Math.PI * 2);
-      ctx.arc(4, -2, 1.8, 0, Math.PI * 2);
+      ctx.arc(-4.5, 0.5, 1.8, 0, Math.PI * 2);
+      ctx.arc(4.5, 0.5, 1.8, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -375,12 +516,10 @@
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      // Brillo interior
       ctx.fillStyle = '#ffe082';
       roundRect(ctx, x + 3, y + 3 - pulse, size - 6, 6, 2);
       ctx.fill();
 
-      // Remaches en las esquinas
       ctx.fillStyle = '#795548';
       const r = 2;
       ctx.fillRect(x + 4, y + 4 - pulse, r, r);
@@ -388,7 +527,6 @@
       ctx.fillRect(x + 4, y + size - 6 - pulse, r, r);
       ctx.fillRect(x + size - 6, y + size - 6 - pulse, r, r);
 
-      // Signo ?
       ctx.fillStyle = '#5d2906';
       ctx.font = 'bold 22px "Trebuchet MS", sans-serif';
       ctx.textAlign = 'center';
@@ -478,7 +616,6 @@
     } else {
       ctx.fillStyle = '#b85418';
       ctx.fillRect(x, y, size, size);
-      // Césped verde arriba
       ctx.fillStyle = '#38b000';
       ctx.fillRect(x, y, size, 10);
       ctx.fillStyle = '#70e000';
@@ -490,38 +627,51 @@
     ctx.restore();
   }
 
-  function drawPipe(ctx, x, y, w, h) {
+  function drawPillar(ctx, x, y, w, h) {
     ctx.save();
-    // Cuerpo de la tubería
+    // Carved stone arcade pillar with golden top cap
     const grad = ctx.createLinearGradient(x, y, x + w, y);
-    grad.addColorStop(0, '#1e8e26');
-    grad.addColorStop(0.32, '#76ff4d');
-    grad.addColorStop(0.75, '#25a52e');
-    grad.addColorStop(1, '#115916');
+    grad.addColorStop(0, '#475569');
+    grad.addColorStop(0.32, '#cbd5e1');
+    grad.addColorStop(0.72, '#64748b');
+    grad.addColorStop(1, '#334155');
 
     ctx.fillStyle = grad;
-    ctx.fillRect(x + 4, y + 22, w - 8, h - 22);
-    ctx.strokeStyle = '#0c3d10';
+    ctx.fillRect(x + 5, y + 18, w - 10, h - 18);
+    ctx.strokeStyle = '#1e293b';
     ctx.lineWidth = 2.5;
-    ctx.strokeRect(x + 4, y + 22, w - 8, h - 22);
+    ctx.strokeRect(x + 5, y + 18, w - 10, h - 18);
 
-    // Boca superior de la tubería
-    ctx.fillStyle = grad;
-    roundRect(ctx, x, y, w, 24, 4);
+    // Subtle carved vertical flutes
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.36, y + 22);
+    ctx.lineTo(x + w * 0.36, y + h - 4);
+    ctx.moveTo(x + w * 0.64, y + 22);
+    ctx.lineTo(x + w * 0.64, y + h - 4);
+    ctx.stroke();
+
+    // Golden-trimmed top cap
+    ctx.fillStyle = '#f59e0b';
+    roundRect(ctx, x, y, w, 18, 4);
     ctx.fill();
-    ctx.strokeRect(x, y, w, 24);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(x + 4, y + 3, w - 8, 4);
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 2.5;
+    roundRect(ctx, x, y, w, 18, 4);
+    ctx.stroke();
     ctx.restore();
   }
 
   function drawCastleAndFlag(ctx, goalX, groundY, flagUnlocked) {
     ctx.save();
-    // Mástil de bandera
     const poleX = goalX;
     const poleTopY = groundY - 220;
     ctx.fillStyle = '#e0e0e0';
     ctx.fillRect(poleX - 3, poleTopY, 6, 220);
 
-    // Bola dorada arriba
     ctx.fillStyle = '#ffd700';
     ctx.beginPath();
     ctx.arc(poleX, poleTopY, 10, 0, Math.PI * 2);
@@ -530,9 +680,8 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Bandera (baja cuando se resuelve el reto final)
     const flagY = flagUnlocked ? groundY - 52 : poleTopY + 14;
-    ctx.fillStyle = flagUnlocked ? '#ffd700' : '#2ecc71';
+    ctx.fillStyle = flagUnlocked ? '#ffd700' : '#3b82f6';
     ctx.beginPath();
     ctx.moveTo(poleX - 3, flagY);
     ctx.lineTo(poleX - 54, flagY + 18);
@@ -543,11 +692,10 @@
     ctx.font = 'bold 14px sans-serif';
     ctx.fillText('★', poleX - 34, flagY + 23);
 
-    // Base del mástil
-    ctx.fillStyle = '#9e4710';
+    ctx.fillStyle = '#64748b';
     ctx.fillRect(poleX - 16, groundY - 24, 32, 24);
 
-    // Castillo estilo Super Mario a la derecha
+    // Fortress on the right
     const cx = goalX + 95;
     const cw = 136;
     const ch = 128;
@@ -559,12 +707,10 @@
     ctx.lineWidth = 2;
     ctx.strokeRect(cx, cy + 36, cw, ch - 36);
 
-    // Torreón superior
     ctx.fillStyle = '#b34410';
     ctx.fillRect(cx + 24, cy, cw - 48, 40);
     ctx.strokeRect(cx + 24, cy, cw - 48, 40);
 
-    // Almenas
     for (let i = 0; i < 5; i++) {
       ctx.fillStyle = '#c45119';
       ctx.fillRect(cx + i * 28, cy + 24, 20, 14);
@@ -574,7 +720,6 @@
       ctx.fillRect(cx + 24 + i * 32, cy - 12, 20, 14);
     }
 
-    // Puerta arqueada oscura (con candado matemático si aún está cerrada)
     ctx.fillStyle = '#1b110c';
     ctx.beginPath();
     ctx.arc(cx + cw / 2, groundY - 34, 22, Math.PI, 0);
@@ -624,14 +769,14 @@
     });
   }
 
-  root.MarioSprites = {
+  root.MathJumpSprites = {
     CHARACTERS,
     drawCharacter,
     drawEnemy,
     drawQuestionBlock,
     drawBrick,
     drawGroundTile,
-    drawPipe,
+    drawPillar,
     drawCastleAndFlag,
     drawCheckpointFlag,
     renderAvatarBadge

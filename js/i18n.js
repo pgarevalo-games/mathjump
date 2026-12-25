@@ -2,7 +2,7 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
   } else {
-    root.MarioI18n = factory();
+    root.MathJumpI18n = factory();
   }
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';

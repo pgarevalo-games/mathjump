@@ -2,7 +2,7 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = factory(require('./i18n.js'));
   } else {
-    root.MarioMathCore = factory(root.MarioI18n);
+    root.MathJumpMathCore = factory(root.MathJumpI18n);
   }
 })(typeof self !== 'undefined' ? self : this, function (I18n) {
   'use strict';

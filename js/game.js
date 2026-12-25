@@ -7,14 +7,14 @@
   const PLAYER_H = 44;
   const DEFAULT_MATH_TIME_LIMIT = 30;
   const FIXED_STEP_MS = 1000 / 60;
-  const STORAGE_KEY = 'super_mario_mates_prefs_v2';
+  const STORAGE_KEY = 'math_jump_prefs_v1';
 
   function tr(es, en) {
-    return typeof MarioI18n !== 'undefined' ? MarioI18n.tr(es, en) : es;
+    return typeof MathJumpI18n !== 'undefined' ? MathJumpI18n.tr(es, en) : es;
   }
 
   function isEn() {
-    return typeof MarioI18n !== 'undefined' && MarioI18n.isEn();
+    return typeof MathJumpI18n !== 'undefined' && MathJumpI18n.isEn();
   }
 
   function formatLivesLeft(lives) {
@@ -107,8 +107,8 @@
   // CONFIGURACIÓN INICIAL, CURSOS Y SELECCIÓN DE PERSONAJES
   // =========================================================================
   const setupSelection = [
-    { charId: 'mario', courseId: '6p' },
-    { charId: 'yoshi', courseId: '1p' }
+    { charId: 'blaze', courseId: '6p' },
+    { charId: 'rex', courseId: '1p' }
   ];
 
   function saveSetupPreferences() {
@@ -150,8 +150,8 @@
 
   const WORLD_PRESETS = [
     { count: 1, labelEs: '1 Mundo · Carrera Rápida', labelEn: '1 World · Quick Race' },
-    { count: 2, labelEs: '2 Mundos · Copa Champiñón', labelEn: '2 Worlds · Mushroom Cup' },
-    { count: 3, labelEs: '3 Mundos · Torneo Estelar', labelEn: '3 Worlds · Star Tournament' },
+    { count: 2, labelEs: '2 Mundos · Copa Estelar', labelEn: '2 Worlds · Star Cup' },
+    { count: 3, labelEs: '3 Mundos · Torneo Turbo', labelEn: '3 Worlds · Turbo Tournament' },
     { count: 5, labelEs: '5 Mundos · Aventura', labelEn: '5 Worlds · Adventure' },
     { count: 10, labelEs: '10 Mundos · Gran Copa', labelEn: '10 Worlds · Grand Cup' },
     { count: 15, labelEs: '15 Mundos · Desafío', labelEn: '15 Worlds · Challenge' },
@@ -203,7 +203,7 @@
   }
 
   function renderCharacterPickers() {
-    const charList = Object.values(MarioSprites.CHARACTERS);
+    const charList = Object.values(MathJumpSprites.CHARACTERS);
     [0, 1].forEach(pIdx => {
       const container = els[`p${pIdx}-chars`];
       container.innerHTML = '';
@@ -216,7 +216,7 @@
         const c = document.createElement('canvas');
         c.width = 56;
         c.height = 56;
-        MarioSprites.renderAvatarBadge(c, ch.id);
+        MathJumpSprites.renderAvatarBadge(c, ch.id);
 
         const lbl = document.createElement('span');
         lbl.className = 'char-name';
@@ -228,7 +228,7 @@
           setupSelection[pIdx].charId = ch.id;
           container.querySelectorAll('.char-card').forEach(el => el.classList.remove('selected'));
           btn.classList.add('selected');
-          MarioAudio.coin();
+          MathJumpAudio.coin();
           saveSetupPreferences();
         });
         container.appendChild(btn);
@@ -252,7 +252,7 @@
   }
 
   function renderTopicsForPlayer(pIdx, courseId, savedTopicIds = null) {
-    const course = MarioMath.getCourse(courseId);
+    const course = MathJumpMath.getCourse(courseId);
     const container = els[`p${pIdx}-topics`];
     container.innerHTML = '';
     const useSaved = Array.isArray(savedTopicIds) && savedTopicIds.length > 0;
@@ -271,7 +271,7 @@
       });
 
       lbl.appendChild(cb);
-      lbl.appendChild(document.createTextNode(' ' + MarioMath.getTopicLabel(topic)));
+      lbl.appendChild(document.createTextNode(' ' + MathJumpMath.getTopicLabel(topic)));
       container.appendChild(lbl);
     });
 
@@ -290,12 +290,12 @@
     stages.forEach(stage => {
       const group = document.createElement('optgroup');
       group.label = stage.label;
-      MarioMath.COURSES
+      MathJumpMath.COURSES
         .filter(c => c.stage === stage.key)
         .forEach(course => {
           const opt = document.createElement('option');
           opt.value = course.id;
-          opt.textContent = `${MarioMath.getCourseLabel(course)} (${MarioMath.getCourseAgeHint(course)})`;
+          opt.textContent = `${MathJumpMath.getCourseLabel(course)} (${MathJumpMath.getCourseAgeHint(course)})`;
           group.appendChild(opt);
         });
       sel.appendChild(group);
@@ -308,7 +308,7 @@
     [0, 1].forEach(pIdx => {
       const sel = els[`p${pIdx}-course`];
       const savedPlayer = savedPrefs && savedPrefs.players && savedPrefs.players[pIdx];
-      if (savedPlayer && MarioMath.COURSES_BY_ID[savedPlayer.courseId]) {
+      if (savedPlayer && MathJumpMath.COURSES_BY_ID[savedPlayer.courseId]) {
         setupSelection[pIdx].courseId = savedPlayer.courseId;
       }
 
@@ -321,7 +321,7 @@
       sel.addEventListener('change', () => {
         setupSelection[pIdx].courseId = sel.value;
         renderTopicsForPlayer(pIdx, sel.value, null);
-        MarioAudio.coin();
+        MathJumpAudio.coin();
         saveSetupPreferences();
       });
 
@@ -386,7 +386,7 @@
   }
 
   function createFreshPlayerState(baseInfo, pIdx) {
-    const level = MarioLevels.cloneLevel(1);
+    const level = MathJumpLevels.cloneLevel(1);
     const startY = level.groundY - PLAYER_H;
     return {
       index: pIdx,
@@ -425,7 +425,7 @@
   function readPlayerSetup(pIdx) {
     const rawName = (els[`p${pIdx}-name`].value || '').trim();
     const charId = setupSelection[pIdx].charId;
-    const charName = MarioSprites.CHARACTERS[charId].name;
+    const charName = MathJumpSprites.CHARACTERS[charId].name;
     const courseId = setupSelection[pIdx].courseId;
     const topicContainer = els[`p${pIdx}-topics`];
     const checked = Array.from(topicContainer.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
@@ -454,22 +454,22 @@
 
   function getPlayerTimeLimit(player) {
     if (state.timeLimitMode === 'auto') {
-      return MarioMath.getCourse(player.courseId).timeLimit || DEFAULT_MATH_TIME_LIMIT;
+      return MathJumpMath.getCourse(player.courseId).timeLimit || DEFAULT_MATH_TIME_LIMIT;
     }
     const parsed = parseInt(state.timeLimitMode, 10);
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_MATH_TIME_LIMIT;
   }
 
   function formatPlayerTopicsSummary(player) {
-    const course = MarioMath.getCourse(player.courseId);
-    const courseLabel = MarioMath.getCourseLabel(course);
+    const course = MathJumpMath.getCourse(player.courseId);
+    const courseLabel = MathJumpMath.getCourseLabel(course);
     const allTopics = course.topics;
     if (!player.topics || player.topics.length === 0 || player.topics.length >= allTopics.length) {
       return `${courseLabel} · ${tr('Todos los temas', 'All topics')}`;
     }
     const labels = allTopics
       .filter(t => player.topics.includes(t.id))
-      .map(t => MarioMath.getTopicLabel(t));
+      .map(t => MathJumpMath.getTopicLabel(t));
     if (labels.length <= 2) {
       return `${courseLabel} · ${labels.join(', ')}`;
     }
@@ -480,12 +480,12 @@
     stopMathTimer();
     const targetPlayers = reusePlayers ? state.numPlayers : selectedPlayerCount;
     if (!reusePlayers && !validateSelectedTopics(targetPlayers)) {
-      MarioAudio.tick(true);
+      MathJumpAudio.tick(true);
       return;
     }
 
     state.numPlayers = targetPlayers;
-    const maxW = (typeof MarioLevels !== 'undefined' && MarioLevels.MAX_WORLDS) ? MarioLevels.MAX_WORLDS : 50;
+    const maxW = (typeof MathJumpLevels !== 'undefined' && MathJumpLevels.MAX_WORLDS) ? MathJumpLevels.MAX_WORLDS : 50;
     state.totalWorlds = Math.max(1, Math.min(maxW, parseInt(els['total-worlds'].value, 10) || 2));
     state.timeLimitMode = els['time-limit-mode'] ? els['time-limit-mode'].value : 'auto';
     saveSetupPreferences();
@@ -512,20 +512,20 @@
     els['hud-p1'].classList.toggle('hidden', state.numPlayers === 1);
     els['race-pin-1'].classList.toggle('hidden', state.numPlayers === 1);
 
-    MarioSprites.renderAvatarBadge(els['hud-avatar-0'], state.players[0].charId);
-    const pinChar0 = MarioSprites.CHARACTERS[state.players[0].charId];
+    MathJumpSprites.renderAvatarBadge(els['hud-avatar-0'], state.players[0].charId);
+    const pinChar0 = MathJumpSprites.CHARACTERS[state.players[0].charId];
     els['race-pin-0'].textContent = pinChar0.badge;
     els['race-pin-0'].style.backgroundColor = pinChar0.hat === '#ffffff' ? '#2055d8' : pinChar0.hat;
 
     if (state.numPlayers === 2) {
-      MarioSprites.renderAvatarBadge(els['hud-avatar-1'], state.players[1].charId);
-      const pinChar1 = MarioSprites.CHARACTERS[state.players[1].charId];
+      MathJumpSprites.renderAvatarBadge(els['hud-avatar-1'], state.players[1].charId);
+      const pinChar1 = MathJumpSprites.CHARACTERS[state.players[1].charId];
       els['race-pin-1'].textContent = pinChar1.badge;
       els['race-pin-1'].style.backgroundColor = pinChar1.hat === '#ffffff' ? '#2055d8' : pinChar1.hat;
     }
 
-    MarioAudio.ensureContext();
-    MarioAudio.startMusic();
+    MathJumpAudio.ensureContext();
+    MathJumpAudio.startMusic();
     updateHUD();
     prepareTurnOverlay();
   }
@@ -541,7 +541,7 @@
 
   function computeDifficultyTier(p, reason) {
     const stageRatio = Math.min(1, Math.max(0, p.x / p.level.goalX));
-    return MarioMath.computeTierForWorld(
+    return MathJumpMath.computeTierForWorld(
       p.worldIndex,
       state.totalWorlds,
       stageRatio,
@@ -573,7 +573,7 @@
     });
 
     const activeP = state.players[state.activeIdx];
-    const levelLabel = MarioLevels.formatLevelName(activeP.level);
+    const levelLabel = MathJumpLevels.formatLevelName(activeP.level);
     els['hud-stage-title'].textContent = `${levelLabel} (${activeP.worldIndex}/${state.totalWorlds})`;
   }
 
@@ -586,7 +586,7 @@
     const courseDesc = formatPlayerTopicsSummary(p);
     const timeLimit = getPlayerTimeLimit(p);
     const timeTag = timeLimit > 0 ? `⏱️ ${timeLimit} s` : tr('⏱️ Sin límite', '⏱️ No limit');
-    const levelLabel = MarioLevels.formatLevelName(p.level);
+    const levelLabel = MathJumpLevels.formatLevelName(p.level);
     const defaultSub = state.numPlayers === 1
       ? `${'❤️'.repeat(Math.max(1, p.lives))} · ${courseDesc} · ${timeTag}`
       : `${levelLabel} · ${courseDesc} · ${timeTag}`;
@@ -603,12 +603,12 @@
     p.vy = 0;
     p.invulnTimer = Math.max(p.invulnTimer, 120);
 
-    MarioSprites.renderAvatarBadge(els['turn-avatar'], p.charId);
+    MathJumpSprites.renderAvatarBadge(els['turn-avatar'], p.charId);
     renderTurnOverlayText(extraNote);
 
     els['math-modal'].classList.add('hidden');
     els['turn-overlay'].classList.remove('hidden');
-    MarioAudio.turnSwitch();
+    MathJumpAudio.turnSwitch();
     updateHUD();
   }
 
@@ -616,7 +616,7 @@
     if (state.phase !== 'turnReady') return;
     els['turn-overlay'].classList.add('hidden');
     state.phase = 'playing';
-    MarioAudio.jump();
+    MathJumpAudio.jump();
   }
 
   // =========================================================================
@@ -628,9 +628,9 @@
     state.phase = 'dying';
     resetMovementKeys();
 
-    MarioAudio.playerDie();
+    MathJumpAudio.playerDie();
     p.vx = 0;
-    p.vy = -10.2; // Salto clásico de muerte estilo Super Mario Bros
+    p.vy = -10.2; // Salto clásico de derrota
     state.deathTimer = 68;
     state.deathNote = reasonMessage;
 
@@ -745,10 +745,10 @@
       solids.push({ x: g.x, y: g.y, w: g.w, h: g.h, kind: 'ground' });
     }
     for (const b of level.blocks) {
-      solids.push({ x: b.x, y: b.y, w: MarioLevels.TILE, h: MarioLevels.TILE, kind: 'block', ref: b });
+      solids.push({ x: b.x, y: b.y, w: MathJumpLevels.TILE, h: MathJumpLevels.TILE, kind: 'block', ref: b });
     }
-    for (const pipe of level.pipes) {
-      solids.push({ x: pipe.x, y: pipe.y, w: pipe.w, h: pipe.h, kind: 'pipe' });
+    for (const pillar of level.pillars) {
+      solids.push({ x: pillar.x, y: pillar.y, w: pillar.w, h: pillar.h, kind: 'pillar' });
     }
     return solids;
   }
@@ -811,7 +811,7 @@
       p.onGround = false;
       p.coyoteTimer = 0;
       state.jumpBuffer = 0;
-      MarioAudio.jump();
+      MathJumpAudio.jump();
     }
 
     if (!state.keys.jump && p.vy < -4.5) {
@@ -859,7 +859,7 @@
             hitQuestionBlock = s.ref;
           } else if (s.kind === 'block' && s.ref.type === 'brick') {
             spawnSparkles(s.x + 20, s.y + 20, '#d86020', 6);
-            MarioAudio.stomp();
+            MathJumpAudio.stomp();
           }
         }
       }
@@ -874,7 +874,7 @@
       lvl.checkpointReached = true;
       p.checkpointX = lvl.checkpointX;
       p.score += 50;
-      MarioAudio.checkpoint();
+      MathJumpAudio.checkpoint();
       spawnSparkles(lvl.checkpointX, lvl.groundY - 60, '#22c55e', 16);
       spawnFloatingText(lvl.checkpointX, lvl.groundY - 92, tr('🚩 ¡CONTROL! +50', '🚩 CHECKPOINT! +50'), '#4ade80');
     }
@@ -895,7 +895,7 @@
         coin.collected = true;
         p.coins += 1;
         p.score += 20;
-        MarioAudio.coin();
+        MathJumpAudio.coin();
         spawnFloatingText(coin.x, coin.y - 10, '+20', '#ffe066');
         updateHUD();
       }
@@ -904,7 +904,7 @@
     // Golpear un bloque ? -> ¡Dispara reto matemático!
     if (hitQuestionBlock) {
       hitQuestionBlock.used = true;
-      MarioAudio.blockHit();
+      MathJumpAudio.blockHit();
       spawnSparkles(hitQuestionBlock.x + 20, hitQuestionBlock.y, '#ffd700', 14);
       triggerMathChallenge('block', { block: hitQuestionBlock });
       return;
@@ -928,7 +928,7 @@
           enemy.alive = false;
           p.vy = -8.6;
           p.score += 100;
-          MarioAudio.stomp();
+          MathJumpAudio.stomp();
           spawnSparkles(enemy.x + enemy.w / 2, enemy.y + enemy.h / 2, '#ffb703', 12);
           spawnFloatingText(enemy.x, enemy.y - 8, tr('+100 ¡PLAF!', '+100 STOMP!'), '#ffffff');
           updateHUD();
@@ -947,7 +947,7 @@
 
     // Llegar al castillo final -> Reto matemático de la bandera
     if (p.x + PLAYER_W >= lvl.goalX - 6) {
-      MarioAudio.blockHit();
+      MathJumpAudio.blockHit();
       triggerMathChallenge('castle', {});
       return;
     }
@@ -1042,7 +1042,7 @@
       const secInt = Math.ceil(remaining);
       if (secInt <= 5 && secInt < lastBeepSecond) {
         lastBeepSecond = secInt;
-        MarioAudio.tick(secInt <= 3);
+        MathJumpAudio.tick(secInt <= 3);
       }
     }, 80);
   }
@@ -1060,7 +1060,7 @@
     const challenge = state.currentChallenge;
     if (!challenge || state.players.length === 0) return;
     const p = state.players[state.activeIdx];
-    const course = MarioMath.getCourse(p.courseId);
+    const course = MathJumpMath.getCourse(p.courseId);
     const { reason, timeLimit } = challenge;
     const question = getActiveChallengeQuestion(challenge);
     const banner = els['math-event-banner'];
@@ -1081,10 +1081,10 @@
       );
     }
 
-    const ch = MarioSprites.CHARACTERS[p.charId];
-    els['math-player-pill'].textContent = `${ch.emoji} ${p.name} · ${MarioMath.getCourseShortLabel(course)}`;
-    if (question && question.category && typeof MarioMathCore !== 'undefined') {
-      els['math-topic-badge'].textContent = `${MarioMath.getTopicLabel(question.category)} · ${MarioMathCore.tierLabel(question.tier)}`;
+    const ch = MathJumpSprites.CHARACTERS[p.charId];
+    els['math-player-pill'].textContent = `${ch.emoji} ${p.name} · ${MathJumpMath.getCourseShortLabel(course)}`;
+    if (question && question.category && typeof MathJumpMathCore !== 'undefined') {
+      els['math-topic-badge'].textContent = `${MathJumpMath.getTopicLabel(question.category)} · ${MathJumpMathCore.tierLabel(question.tier)}`;
     } else if (question) {
       els['math-topic-badge'].textContent = question.badge;
     }
@@ -1212,7 +1212,7 @@
 
     const p = state.players[state.activeIdx];
     const tier = computeDifficultyTier(p, reason);
-    const question = MarioMath.generateQuestionForPlayer(p, tier, {
+    const question = MathJumpMath.generateQuestionForPlayer(p, tier, {
       recentPrompts: p.recentPrompts,
       worldIndex: p.worldIndex
     });
@@ -1277,7 +1277,7 @@
     };
 
     if (isCorrect) {
-      MarioAudio.correct();
+      MathJumpAudio.correct();
       p.mathCorrect++;
       p.streak++;
       if (p.streak > p.bestStreak) p.bestStreak = p.streak;
@@ -1291,7 +1291,7 @@
         outcome.gain = gain;
         spawnSparkles(p.x + PLAYER_W / 2, p.y, '#ffd700', 22);
       } else if (reason === 'castle') {
-        MarioAudio.castleWin();
+        MathJumpAudio.castleWin();
         const gain = 500 + (p.worldIndex - 1) * 25 + streakBonus;
         p.score += gain;
         p.coins += 5;
@@ -1302,7 +1302,7 @@
         if (p.worldIndex < state.totalWorlds) {
           p.worldIndex++;
           if (isSolo && p.lives < 5) p.lives++;
-          p.level = MarioLevels.cloneLevel(p.worldIndex);
+          p.level = MathJumpLevels.cloneLevel(p.worldIndex);
           p.x = 80;
           p.y = p.level.groundY - PLAYER_H;
           p.checkpointX = 80;
@@ -1316,9 +1316,9 @@
       }
     } else {
       if (isTimeout) {
-        MarioAudio.timeout();
+        MathJumpAudio.timeout();
       } else {
-        MarioAudio.playerDie();
+        MathJumpAudio.playerDie();
       }
 
       if (reason === 'block' && contextData && contextData.block) {
@@ -1380,7 +1380,7 @@
   function showVictoryScreen(playSound = true) {
     stopMathTimer();
     state.phase = 'victory';
-    MarioAudio.stopMusic();
+    MathJumpAudio.stopMusic();
 
     els['game-screen'].classList.add('hidden');
     els['victory-screen'].classList.remove('hidden');
@@ -1388,7 +1388,7 @@
     if (state.numPlayers === 1) {
       const p0 = state.players[0];
       if (p0.finishedAll) {
-        if (playSound) MarioAudio.castleWin();
+        if (playSound) MathJumpAudio.castleWin();
         els['victory-headline'].textContent = tr(
           `🏆 ¡VICTORIA TOTAL, ${p0.name.toUpperCase()}!`,
           `🏆 TOTAL VICTORY, ${p0.name.toUpperCase()}!`
@@ -1398,19 +1398,19 @@
           `You conquered every world with ${p0.score} points!`
         );
       } else {
-        if (playSound) MarioAudio.playerDie();
+        if (playSound) MathJumpAudio.playerDie();
         els['victory-headline'].textContent = tr(
           `💀 ¡FIN DE LA PARTIDA, ${p0.name.toUpperCase()}!`,
           `💀 GAME OVER, ${p0.name.toUpperCase()}!`
         );
-        const levelLabel = MarioLevels.formatLevelName(p0.level);
+        const levelLabel = MathJumpLevels.formatLevelName(p0.level);
         els['victory-sub'].textContent = tr(
           `Llegaste hasta ${levelLabel} sumando ${p0.score} puntos. ¡Vuelve a intentarlo!`,
           `You reached ${levelLabel} with ${p0.score} points. Try again!`
         );
       }
     } else {
-      if (playSound) MarioAudio.castleWin();
+      if (playSound) MathJumpAudio.castleWin();
       const [p0, p1] = state.players;
       let winner = null;
       if (p0.score > p1.score) winner = p0;
@@ -1418,8 +1418,8 @@
 
       if (winner) {
         els['victory-headline'].textContent = tr(
-          `🏆 ¡${winner.name} gana la Copa Mario Mates!`,
-          `🏆 ${winner.name} wins the Mario Mates Cup!`
+          `🏆 ¡${winner.name} gana la Copa Math Jump!`,
+          `🏆 ${winner.name} wins the Math Jump Cup!`
         );
         els['victory-sub'].textContent = tr(
           `¡Partidazo increíble entre ${p0.name} y ${p1.name}!`,
@@ -1427,8 +1427,8 @@
         );
       } else {
         els['victory-headline'].textContent = tr(
-          '🏆 ¡EMPATE ÉPICO EN EL REINO CHAMPIÑÓN!',
-          '🏆 EPIC TIE IN THE MUSHROOM KINGDOM!'
+          '🏆 ¡EMPATE ÉPICO EN MATH JUMP!',
+          '🏆 EPIC TIE IN MATH JUMP!'
         );
         els['victory-sub'].textContent = tr(
           `¡${p0.name} y ${p1.name} han conseguido exactamente la misma puntuación!`,
@@ -1448,13 +1448,13 @@
       const badgeCanvas = document.createElement('canvas');
       badgeCanvas.width = 72;
       badgeCanvas.height = 72;
-      MarioSprites.renderAvatarBadge(badgeCanvas, p.charId);
+      MathJumpSprites.renderAvatarBadge(badgeCanvas, p.charId);
 
       const medal = p.finishedAll
         ? tr('🏰 Conquistador del Castillo', '🏰 Castle Conqueror')
         : acc >= 80
           ? tr('🧠 Súper Mente Matemática', '🧠 Super Math Mind')
-          : tr('⭐ Héroe Champiñón', '⭐ Mushroom Hero');
+          : tr('⭐ Héroe de Math Jump', '⭐ Math Jump Hero');
 
       const info = document.createElement('div');
       info.className = 'victory-info';
@@ -1476,7 +1476,7 @@
   }
 
   // =========================================================================
-  // RENDERIZADO DEL MUNDO MARIO EN CANVAS
+  // RENDERIZADO DEL MUNDO EN CANVAS
   // =========================================================================
   function drawBackground(ctx, lvl, camX, timestamp) {
     const grad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
@@ -1591,29 +1591,29 @@
     // Suelo
     for (const g of lvl.ground) {
       if (g.x + g.w < camX - 40 || g.x > camX + CANVAS_W + 40) continue;
-      MarioSprites.drawGroundTile(ctx, g.x, g.y, g.w, lvl.theme);
+      MathJumpSprites.drawGroundTile(ctx, g.x, g.y, g.w, lvl.theme);
       ctx.fillStyle = subGroundFill;
       ctx.fillRect(g.x, g.y + g.w, g.w, 40);
     }
 
-    // Tuberías
-    for (const pipe of lvl.pipes) {
-      if (pipe.x + pipe.w < camX - 50 || pipe.x > camX + CANVAS_W + 50) continue;
-      MarioSprites.drawPipe(ctx, pipe.x, pipe.y, pipe.w, pipe.h);
+    // Pilares de salto
+    for (const pillar of lvl.pillars) {
+      if (pillar.x + pillar.w < camX - 50 || pillar.x > camX + CANVAS_W + 50) continue;
+      MathJumpSprites.drawPillar(ctx, pillar.x, pillar.y, pillar.w, pillar.h);
     }
 
     // Bandera de punto de control intermedio
     if (lvl.checkpointX) {
-      MarioSprites.drawCheckpointFlag(ctx, lvl.checkpointX, lvl.groundY, !!lvl.checkpointReached);
+      MathJumpSprites.drawCheckpointFlag(ctx, lvl.checkpointX, lvl.groundY, !!lvl.checkpointReached);
     }
 
     // Bloques
     for (const b of lvl.blocks) {
       if (b.x + 40 < camX - 40 || b.x > camX + CANVAS_W + 40) continue;
       if (b.type === 'question') {
-        MarioSprites.drawQuestionBlock(ctx, b.x, b.y, MarioLevels.TILE, !!b.used, timestamp);
+        MathJumpSprites.drawQuestionBlock(ctx, b.x, b.y, MathJumpLevels.TILE, !!b.used, timestamp);
       } else {
-        MarioSprites.drawBrick(ctx, b.x, b.y, MarioLevels.TILE);
+        MathJumpSprites.drawBrick(ctx, b.x, b.y, MathJumpLevels.TILE);
       }
     }
 
@@ -1636,11 +1636,11 @@
     }
 
     // Castillo y bandera final
-    MarioSprites.drawCastleAndFlag(ctx, lvl.goalX, lvl.groundY, !!lvl.flagUnlocked);
+    MathJumpSprites.drawCastleAndFlag(ctx, lvl.goalX, lvl.groundY, !!lvl.flagUnlocked);
 
     // Fantasma de referencia del hermano (solo en modo 2 jugadores)
     if (rival && rival.worldIndex === p.worldIndex && !rival.finishedAll) {
-      MarioSprites.drawCharacter(ctx, rival.charId, rival.x, rival.y, PLAYER_W, PLAYER_H, {
+      MathJumpSprites.drawCharacter(ctx, rival.charId, rival.x, rival.y, PLAYER_W, PLAYER_H, {
         facing: rival.facing,
         alpha: 0.38
       });
@@ -1654,12 +1654,12 @@
     for (const enemy of lvl.enemies) {
       if (!enemy.alive) continue;
       if (enemy.x + enemy.w < camX - 40 || enemy.x > camX + CANVAS_W + 40) continue;
-      MarioSprites.drawEnemy(ctx, enemy, timestamp);
+      MathJumpSprites.drawEnemy(ctx, enemy, timestamp);
     }
 
     // Jugador activo
     const blinkHide = state.phase !== 'dying' && p.invulnTimer > 0 && Math.floor(p.invulnTimer / 5) % 2 === 1;
-    MarioSprites.drawCharacter(ctx, p.charId, p.x, p.y, PLAYER_W, PLAYER_H, {
+    MathJumpSprites.drawCharacter(ctx, p.charId, p.x, p.y, PLAYER_W, PLAYER_H, {
       facing: p.facing,
       walkPhase: p.walkPhase,
       jumping: !p.onGround || state.phase === 'dying',
@@ -1790,9 +1790,9 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         resetMovementKeys();
-        MarioAudio.stopMusic();
+        MathJumpAudio.stopMusic();
       } else if (state.phase === 'playing' || state.phase === 'turnReady' || state.phase === 'math') {
-        MarioAudio.startMusic();
+        MathJumpAudio.startMusic();
       }
     });
 
@@ -1839,12 +1839,12 @@
 
     els['btn-mode-1p'].addEventListener('click', () => {
       setPlayerCountMode(1);
-      MarioAudio.coin();
+      MathJumpAudio.coin();
       saveSetupPreferences();
     });
     els['btn-mode-2p'].addEventListener('click', () => {
       setPlayerCountMode(2);
-      MarioAudio.coin();
+      MathJumpAudio.coin();
       saveSetupPreferences();
     });
 
@@ -1855,7 +1855,7 @@
     els['btn-play-again'].addEventListener('click', () => startMatch(true));
     els['btn-back-setup'].addEventListener('click', () => {
       stopMathTimer();
-      MarioAudio.stopMusic();
+      MathJumpAudio.stopMusic();
       state.phase = 'setup';
       els['victory-screen'].classList.add('hidden');
       els['game-screen'].classList.add('hidden');
@@ -1864,7 +1864,7 @@
 
     els['btn-restart'].addEventListener('click', () => {
       stopMathTimer();
-      MarioAudio.stopMusic();
+      MathJumpAudio.stopMusic();
       state.phase = 'setup';
       els['math-modal'].classList.add('hidden');
       els['game-screen'].classList.add('hidden');
@@ -1872,10 +1872,10 @@
     });
 
     els['btn-mute'].addEventListener('click', () => {
-      const muted = MarioAudio.toggleMute();
+      const muted = MathJumpAudio.toggleMute();
       els['btn-mute'].textContent = muted ? tr('🔇 Silencio', '🔇 Muted') : tr('🔊 Sonido', '🔊 Sound');
       if (!muted && (state.phase === 'playing' || state.phase === 'turnReady' || state.phase === 'math')) {
-        MarioAudio.startMusic();
+        MathJumpAudio.startMusic();
       }
     });
 
@@ -1886,11 +1886,11 @@
 
     if (els['btn-lang-es'] && els['btn-lang-en']) {
       els['btn-lang-es'].addEventListener('click', () => {
-        if (typeof MarioI18n !== 'undefined') MarioI18n.setLang('es');
+        if (typeof MathJumpI18n !== 'undefined') MathJumpI18n.setLang('es');
         applyLanguage(true);
       });
       els['btn-lang-en'].addEventListener('click', () => {
-        if (typeof MarioI18n !== 'undefined') MarioI18n.setLang('en');
+        if (typeof MathJumpI18n !== 'undefined') MathJumpI18n.setLang('en');
         applyLanguage(true);
       });
     }
@@ -1899,7 +1899,7 @@
   function applyLanguage(fromUserToggle = false) {
     const lang = isEn() ? 'en' : 'es';
     document.documentElement.lang = lang;
-    document.title = tr('Super Mario Mates · 1º Primaria a 4º ESO', 'Super Mario Mates · Grades 1 to 10');
+    document.title = tr('Math Jump · 1º Primaria a 4º ESO', 'Math Jump · Grades 1 to 10');
 
     if (els['btn-back-hub']) {
       els['btn-back-hub'].textContent = tr('← Todos los juegos', '← All Games');
@@ -1975,12 +1975,12 @@
         '⌨️ Move: <strong>Arrows</strong> or <strong>A / D</strong> · Jump: <strong>Space</strong> or <strong>↑</strong> · Quiz: <strong>Click</strong> or keys <strong>A, B, C, D / 1-4</strong>'
       );
     }
-    els['btn-start-game'].textContent = tr('🍄 ¡EMPEZAR PARTIDA!', '🍄 START GAME!');
+    els['btn-start-game'].textContent = tr('🚀 ¡EMPEZAR PARTIDA!', '🚀 START GAME!');
 
     setPlayerCountMode(selectedPlayerCount);
 
     // HUD y controles en pantalla
-    els['btn-mute'].textContent = MarioAudio.muted ? tr('🔇 Silencio', '🔇 Muted') : tr('🔊 Sonido', '🔊 Sound');
+    els['btn-mute'].textContent = MathJumpAudio.muted ? tr('🔇 Silencio', '🔇 Muted') : tr('🔊 Sonido', '🔊 Sound');
     els['btn-restart'].textContent = tr('🏠 Menú', '🏠 Menu');
     if (els['touch-controls']) els['touch-controls'].setAttribute('aria-label', tr('Controles en pantalla', 'On-screen controls'));
     if (els['btn-left']) els['btn-left'].setAttribute('aria-label', tr('Izquierda', 'Left'));
@@ -2022,7 +2022,7 @@
     if (savedPrefs && savedPrefs.players) {
       [0, 1].forEach(i => {
         const sp = savedPrefs.players[i];
-        if (sp && MarioSprites.CHARACTERS[sp.charId]) {
+        if (sp && MathJumpSprites.CHARACTERS[sp.charId]) {
           setupSelection[i].charId = sp.charId;
         }
       });

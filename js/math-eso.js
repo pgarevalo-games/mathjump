@@ -2,7 +2,7 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = factory(require('./math-core.js'));
   } else {
-    root.MarioMathESO = factory(root.MarioMathCore);
+    root.MathJumpMathESO = factory(root.MathJumpMathCore);
   }
 })(typeof self !== 'undefined' ? self : this, function (C) {
   'use strict';

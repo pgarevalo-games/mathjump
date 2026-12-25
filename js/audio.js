@@ -49,23 +49,23 @@
     }
 
     jump() {
-      this.playTone(220, 0.16, 'square', 0.07, 0, 560);
+      this.playTone(260, 0.14, 'square', 0.065, 0, 580);
     }
 
     coin() {
-      this.playTone(987.77, 0.07, 'square', 0.07, 0);
-      this.playTone(1318.51, 0.22, 'square', 0.07, 0.07);
+      this.playTone(783.99, 0.065, 'triangle', 0.08, 0);
+      this.playTone(1046.5, 0.18, 'triangle', 0.08, 0.065);
     }
 
     stomp() {
-      this.playTone(360, 0.08, 'triangle', 0.11, 0, 140);
-      this.playTone(520, 0.1, 'square', 0.06, 0.06, 760);
+      this.playTone(340, 0.075, 'triangle', 0.11, 0, 150);
+      this.playTone(540, 0.09, 'square', 0.06, 0.055, 780);
     }
 
     blockHit() {
-      this.playTone(330, 0.06, 'square', 0.08, 0);
-      this.playTone(440, 0.06, 'square', 0.08, 0.06);
-      this.playTone(659.25, 0.14, 'square', 0.08, 0.12);
+      this.playTone(392.0, 0.06, 'triangle', 0.085, 0);
+      this.playTone(523.25, 0.06, 'triangle', 0.085, 0.055);
+      this.playTone(783.99, 0.12, 'triangle', 0.085, 0.11);
     }
 
     dangerAlert() {
@@ -77,7 +77,7 @@
     correct() {
       const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((n, idx) => {
-        this.playTone(n, 0.11, 'square', 0.08, idx * 0.08);
+        this.playTone(n, 0.11, 'triangle', 0.09, idx * 0.075);
       });
     }
 
@@ -98,13 +98,16 @@
 
     playerDie() {
       const seq = [
-        [493.88, 0.09], [698.46, 0.09], [698.46, 0.11],
-        [659.25, 0.11], [587.33, 0.11], [523.25, 0.24]
+        [392.0, 0.10],
+        [329.63, 0.10],
+        [293.66, 0.11],
+        [261.63, 0.14],
+        [196.0, 0.28]
       ];
       let delay = 0;
       for (const [f, d] of seq) {
-        this.playTone(f, d, 'square', 0.08, delay);
-        delay += d + 0.02;
+        this.playTone(f, d, 'sawtooth', 0.07, delay);
+        delay += d + 0.018;
       }
     }
 
@@ -114,18 +117,18 @@
     }
 
     turnSwitch() {
-      this.playTone(392.0, 0.08, 'triangle', 0.09, 0);
-      this.playTone(523.25, 0.12, 'triangle', 0.09, 0.09);
+      this.playTone(440.0, 0.07, 'triangle', 0.085, 0);
+      this.playTone(587.33, 0.12, 'triangle', 0.085, 0.08);
     }
 
     castleWin() {
       const fanfare = [
-        [523.25, 0.11], [659.25, 0.11], [783.99, 0.11],
-        [1046.5, 0.22], [783.99, 0.11], [1046.5, 0.36]
+        [523.25, 0.09], [587.33, 0.09], [659.25, 0.10],
+        [783.99, 0.14], [1046.5, 0.34]
       ];
       let t = 0;
       for (const [freq, dur] of fanfare) {
-        this.playTone(freq, dur, 'square', 0.08, t);
+        this.playTone(freq, dur, 'triangle', 0.095, t);
         t += dur + 0.02;
       }
     }
@@ -134,12 +137,12 @@
       this.stopMusic();
       if (this.muted || !this.musicEnabled) return;
 
-      // Melodía alegre original estilo plataformas 8-bit
+      // Original upbeat 8-bit arcade pentatonic loop (C major)
       const melody = [
-        659.25, 659.25, 0, 659.25, 0, 523.25, 659.25, 0,
-        783.99, 0, 0, 0, 392.0, 0, 0, 0,
-        523.25, 0, 0, 392.0, 0, 0, 329.63, 0,
-        440.0, 0, 493.88, 0, 466.16, 440.0, 0, 0
+        523.25, 0, 659.25, 783.99, 880.0, 0, 783.99, 659.25,
+        587.33, 0, 659.25, 783.99, 659.25, 0, 523.25, 0,
+        440.0, 0, 523.25, 659.25, 783.99, 0, 659.25, 587.33,
+        523.25, 659.25, 587.33, 0, 523.25, 0, 392.0, 0
       ];
       this.musicStep = 0;
       this.musicTimer = setInterval(() => {
@@ -149,7 +152,7 @@
           this.playTone(note, 0.11, 'triangle', 0.03, 0);
         }
         this.musicStep++;
-      }, 175);
+      }, 185);
     }
 
     stopMusic() {
@@ -168,5 +171,5 @@
     }
   }
 
-  root.MarioAudio = new SoundManager();
+  root.MathJumpAudio = new SoundManager();
 })(typeof self !== 'undefined' ? self : this);

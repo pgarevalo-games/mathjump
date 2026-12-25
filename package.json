@@ -1,7 +1,7 @@
 {
-  "name": "super-mario-mates",
+  "name": "mathjump",
   "version": "1.0.0",
-  "description": "Juego educativo estilo Super Mario por turnos para 2 jugadores (6 y 12 años) en español",
+  "description": "Educational 2D math platformer game for 1 or 2 players (Grades 1 to 10, ES/EN)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

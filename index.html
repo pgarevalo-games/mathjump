@@ -6,22 +6,22 @@
   <meta name="theme-color" content="#5c94fc" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Mario Mates" />
-  <meta name="description" content="Juego web educativo inspirado en Super Mario Bros para practicar matemáticas de 1º de Primaria a 4º de ESO." />
+  <meta name="apple-mobile-web-app-title" content="Math Jump" />
+  <meta name="description" content="Juego web educativo de plataformas para practicar matemáticas de 1º de Primaria a 4º de ESO." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Super Mario Mates · 1º Primaria a 4º ESO" />
+  <meta property="og:title" content="Math Jump · 1º Primaria a 4º ESO" />
   <meta property="og:description" content="Juego web educativo para practicar matemáticas de 1º de Primaria a 4º de ESO en modo 1 o 2 jugadores." />
-  <meta property="og:url" content="https://games.pgarevalo.com/supermariomates/" />
-  <meta property="og:image" content="https://games.pgarevalo.com/supermariomates/assets/social-preview.png" />
+  <meta property="og:url" content="https://games.pgarevalo.com/mathjump/" />
+  <meta property="og:image" content="https://games.pgarevalo.com/mathjump/assets/social-preview.png" />
   <meta property="og:image:width" content="1280" />
   <meta property="og:image:height" content="640" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Super Mario Mates · 1º Primaria a 4º ESO" />
+  <meta name="twitter:title" content="Math Jump · 1º Primaria a 4º ESO" />
   <meta name="twitter:description" content="Juego web educativo para practicar matemáticas de 1º de Primaria a 4º de ESO." />
-  <meta name="twitter:image" content="https://games.pgarevalo.com/supermariomates/assets/social-preview.png" />
-  <title>Super Mario Mates · 1º Primaria a 4º ESO</title>
+  <meta name="twitter:image" content="https://games.pgarevalo.com/mathjump/assets/social-preview.png" />
+  <title>Math Jump · 1º Primaria a 4º ESO</title>
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="assets/supermariomates-icon.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/mathjump-icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="css/styles.css" />
@@ -43,7 +43,7 @@
        ======================================================= -->
   <main id="setup-screen" class="screen-card">
     <header class="hero-banner">
-      <div class="logo-pill">🍄 SUPER MARIO MATES ⭐</div>
+      <div class="logo-pill">⭐ MATH JUMP 🚀</div>
       <p id="setup-hero-sub" class="hero-sub">
         ¡Elige tu curso (1º Primaria a 4º ESO) y practica tus temas! Si aciertas a tiempo sigues jugando; mueres si te choca un enemigo, caes o fallas.
       </p>
@@ -126,7 +126,7 @@
         ⌨️ Moverse: <strong>Flechas</strong> o <strong>A / D</strong> · Saltar: <strong>Espacio</strong> o <strong>↑</strong> · Test: <strong>Clic</strong> o teclas <strong>A, B, C, D / 1-4</strong>
       </div>
 
-      <button id="btn-start-game" type="button" class="btn-primary">🍄 ¡EMPEZAR PARTIDA!</button>
+      <button id="btn-start-game" type="button" class="btn-primary">🚀 ¡EMPEZAR PARTIDA!</button>
     </footer>
   </main>
 
@@ -155,7 +155,7 @@
       <!-- Barra Central de Carrera -->
       <div class="hud-center">
         <div class="hud-center-top">
-          <span id="hud-stage-title" class="stage-title">Mundo 1 · Pradera Champiñón</span>
+          <span id="hud-stage-title" class="stage-title">Mundo 1 · Pradera Esmeralda</span>
           <div class="hud-mini-btns">
             <button id="btn-mute" type="button" class="btn-mini">🔊 Sonido</button>
             <button id="btn-restart" type="button" class="btn-mini">🏠 Menú</button>
@@ -164,8 +164,8 @@
         <div class="race-track-wrap">
           <span>🏁</span>
           <div class="race-track">
-            <div id="race-pin-0" class="race-pin" style="left: 0%;">M</div>
-            <div id="race-pin-1" class="race-pin" style="left: 0%;">Y</div>
+            <div id="race-pin-0" class="race-pin" style="left: 0%;">B</div>
+            <div id="race-pin-1" class="race-pin" style="left: 0%;">R</div>
           </div>
           <span>🏰</span>
         </div>
@@ -223,7 +223,7 @@
       </div>
       <div class="math-body">
         <div class="math-meta">
-          <span id="math-player-pill" class="player-pill">🍄 Jugador 1</span>
+          <span id="math-player-pill" class="player-pill">⚡ Jugador 1</span>
           <span id="math-timer-pill" class="timer-pill">⏱️ 30 s</span>
           <span id="math-topic-badge" class="topic-badge">M.C.D.</span>
         </div>
