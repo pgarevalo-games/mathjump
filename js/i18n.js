@@ -32,6 +32,17 @@
         const saved = localStorage.getItem(LANG_STORAGE_KEY);
         if (saved === 'es' || saved === 'en') return saved;
       }
+      if (typeof navigator !== 'undefined') {
+        const langs = Array.isArray(navigator.languages) && navigator.languages.length > 0
+          ? navigator.languages
+          : (navigator.language ? [navigator.language] : []);
+        for (const l of langs) {
+          const low = String(l || '').toLowerCase();
+          if (low.startsWith('es')) return 'es';
+          if (low.startsWith('en')) return 'en';
+        }
+        if (langs.length > 0) return 'en';
+      }
     } catch (_) {}
     return 'es';
   }
@@ -48,6 +59,11 @@
 
   function tr(es, en) {
     return currentLang === 'en' ? en : es;
+  }
+
+  function setLangSilent(lang) {
+    currentLang = normalizeLang(lang);
+    return currentLang;
   }
 
   function setLang(lang) {
@@ -171,6 +187,7 @@
     LANG_STORAGE_KEY,
     getLang,
     setLang,
+    setLangSilent,
     isEn,
     tr,
     onChange,

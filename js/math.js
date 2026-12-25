@@ -287,14 +287,70 @@
     const recent = Array.isArray(opts.recentPrompts) ? opts.recentPrompts : [];
     const safeTier = C.clampTier(tier);
     let question = null;
+    let chosenTopic = null;
+    let recordedRolls = null;
+
+    const origRandom = Math.random;
 
     // Reintentar hasta 6 veces para evitar preguntas repetidas consecutivas
     for (let attempt = 0; attempt < 6; attempt++) {
-      const chosenTopic = C.pick(topics);
-      const cand = GENERATORS[chosenTopic](safeTier);
+      const topicId = C.pick(topics);
+      const rolls = [];
+      Math.random = function () {
+        const v = origRandom();
+        rolls.push(v);
+        return v;
+      };
+      let cand;
+      try {
+        cand = GENERATORS[topicId](safeTier);
+      } finally {
+        Math.random = origRandom;
+      }
       question = cand;
+      chosenTopic = topicId;
+      recordedRolls = rolls;
       if (!recent.includes(cand.promptText)) {
         break;
+      }
+    }
+
+    // Generar la variante espejo en el otro idioma con exactamente los mismos números aleatorios
+    if (
+      question &&
+      chosenTopic &&
+      recordedRolls &&
+      I18n &&
+      typeof I18n.getLang === 'function' &&
+      typeof I18n.setLangSilent === 'function'
+    ) {
+      const curLang = I18n.getLang();
+      const otherLang = curLang === 'en' ? 'es' : 'en';
+      let rollIdx = 0;
+      let altQuestion = null;
+      Math.random = function () {
+        return rollIdx < recordedRolls.length ? recordedRolls[rollIdx++] : origRandom();
+      };
+      try {
+        I18n.setLangSilent(otherLang);
+        altQuestion = GENERATORS[chosenTopic](safeTier);
+      } catch (_) {
+        altQuestion = null;
+      } finally {
+        I18n.setLangSilent(curLang);
+        Math.random = origRandom;
+      }
+
+      if (
+        altQuestion &&
+        altQuestion.correctIndex === question.correctIndex &&
+        Array.isArray(altQuestion.options) &&
+        altQuestion.options.length === question.options.length
+      ) {
+        question.variants = {
+          [curLang]: question,
+          [otherLang]: altQuestion
+        };
       }
     }
 

@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#5c94fc" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Mario Mates" />
   <meta name="description" content="Juego web educativo inspirado en Super Mario Bros para practicar matemáticas de 1º de Primaria a 4º de ESO." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Super Mario Mates · 1º Primaria a 4º ESO" />
@@ -20,11 +23,15 @@
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="assets/supermariomates-icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
 
   <div class="app-topbar">
+    <a id="btn-back-hub" class="hub-back-link" href="https://games.pgarevalo.com/" aria-label="Volver al catálogo de pgarevalo-games">
+      ← Todos los juegos
+    </a>
     <div id="lang-switcher" class="lang-switcher" role="group" aria-label="Idioma / Language">
       <button id="btn-lang-es" type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
       <button id="btn-lang-en" type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>

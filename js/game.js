@@ -62,7 +62,7 @@
 
   function cacheElements() {
     const ids = [
-      'btn-lang-es', 'btn-lang-en',
+      'btn-back-hub', 'btn-lang-es', 'btn-lang-en',
       'setup-screen', 'game-screen', 'victory-screen',
       'mode-selector', 'btn-mode-1p', 'btn-mode-2p', 'players-grid', 'p1-setup-box', 'setup-hero-sub',
       'p0-heading', 'p1-heading',
@@ -1047,12 +1047,22 @@
     }, 80);
   }
 
+  function getActiveChallengeQuestion(challenge) {
+    if (!challenge || !challenge.question) return null;
+    const lang = isEn() ? 'en' : 'es';
+    if (challenge.question.variants && challenge.question.variants[lang]) {
+      return challenge.question.variants[lang];
+    }
+    return challenge.question;
+  }
+
   function renderMathModalChrome() {
     const challenge = state.currentChallenge;
     if (!challenge || state.players.length === 0) return;
     const p = state.players[state.activeIdx];
     const course = MarioMath.getCourse(p.courseId);
-    const { reason, timeLimit, question } = challenge;
+    const { reason, timeLimit } = challenge;
+    const question = getActiveChallengeQuestion(challenge);
     const banner = els['math-event-banner'];
     banner.className = 'math-event-banner';
     const timePhrase = timeLimit > 0 ? tr(` en ≤${timeLimit} s`, ` within ${timeLimit} s`) : '';
@@ -1078,6 +1088,95 @@
     } else if (question) {
       els['math-topic-badge'].textContent = question.badge;
     }
+  }
+
+  function renderMathQuestionContent() {
+    const challenge = state.currentChallenge;
+    if (!challenge) return;
+    const question = getActiveChallengeQuestion(challenge);
+    if (!question) return;
+
+    els['math-question-title'].textContent = question.title;
+    els['math-prompt'].innerHTML = question.promptHTML;
+
+    const maxOptLen = Math.max(...question.options.map(o => String(o.text || '').length));
+    els['math-options'].classList.toggle('opts-stack-mobile', maxOptLen >= 13);
+
+    const existingBtns = els['math-options'].querySelectorAll('.math-opt-btn');
+    if (existingBtns.length === question.options.length) {
+      question.options.forEach((opt, idx) => {
+        const btn = existingBtns[idx];
+        btn.classList.toggle('opt-compact', maxOptLen >= 12);
+        const valEl = btn.querySelector('.opt-val');
+        if (valEl) valEl.innerHTML = opt.html;
+      });
+    } else {
+      const letters = ['A', 'B', 'C', 'D'];
+      els['math-options'].innerHTML = '';
+      question.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'math-opt-btn' + (maxOptLen >= 12 ? ' opt-compact' : '');
+        btn.innerHTML = `<span class="opt-key">${letters[idx]}</span><span class="opt-val">${opt.html}</span>`;
+        btn.addEventListener('click', () => handleMathAnswer(idx, false));
+        els['math-options'].appendChild(btn);
+      });
+    }
+  }
+
+  function renderMathFeedbackContent() {
+    const challenge = state.currentChallenge;
+    if (!challenge || !challenge.answered || !challenge.outcome) return;
+    const question = getActiveChallengeQuestion(challenge);
+    const o = challenge.outcome;
+    let outcomeSummary = '';
+
+    if (o.isCorrect) {
+      if (o.reason === 'block') {
+        outcomeSummary = tr(
+          `🌟 ¡CORRECTO! +${o.gain} pts, +5 🪙 y Super Poder. ¡Sigues jugando!`,
+          `🌟 CORRECT! +${o.gain} pts, +5 🪙 & Super Power. Keep playing!`
+        );
+      } else if (o.reason === 'castle') {
+        if (!o.finishedAll) {
+          outcomeSummary = tr(
+            `🏰 ¡CASTILLO CONQUISTADO! +${o.gain} pts${o.isSolo ? ' y +1 ❤️' : ''} · ¡Avanzas al Mundo ${o.nextWorld}/${o.totalWorlds}!`,
+            `🏰 CASTLE CONQUERED! +${o.gain} pts${o.isSolo ? ' & +1 ❤️' : ''} · Advancing to World ${o.nextWorld}/${o.totalWorlds}!`
+          );
+        } else {
+          outcomeSummary = tr(
+            `🏆 ¡META FINAL CONQUISTADA! +${o.gain} pts.`,
+            `🏆 FINAL GOAL CONQUERED! +${o.gain} pts.`
+          );
+        }
+      }
+    } else {
+      const causeText = o.isTimeout
+        ? tr(`⏰ ¡TIEMPO AGOTADO (${challenge.timeLimit} s)!`, `⏰ TIME'S UP (${challenge.timeLimit} s)!`)
+        : tr('💀 ¡FALLASTE LA OPERACIÓN!', '💀 WRONG ANSWER!');
+      if (o.isSolo) {
+        const lifeTail = o.livesAfter > 0
+          ? tr(
+              `Pierdes 1 vida (te ${o.livesAfter === 1 ? 'queda 1 ❤️' : `quedan ${o.livesAfter} ❤️`}).`,
+              `You lose 1 life (${o.livesAfter === 1 ? '1 ❤️ left' : `${o.livesAfter} ❤️ left`}).`
+            )
+          : tr('¡Te has quedado sin vidas 💔!', 'Out of lives 💔!');
+        outcomeSummary = tr(
+          `${causeText} Era ${question.correctText}. Has muerto${o.lostCoins > 0 ? ` (-${o.lostCoins} 🪙)` : ''}. ${lifeTail}`,
+          `${causeText} Answer was ${question.correctText}. You died${o.lostCoins > 0 ? ` (-${o.lostCoins} 🪙)` : ''}. ${lifeTail}`
+        );
+      } else {
+        outcomeSummary = tr(
+          `${causeText} Era ${question.correctText}. Has muerto${o.lostCoins > 0 ? ` (-${o.lostCoins} 🪙)` : ''} y pierdes el turno.`,
+          `${causeText} Answer was ${question.correctText}. You died${o.lostCoins > 0 ? ` (-${o.lostCoins} 🪙)` : ''} and lose your turn.`
+        );
+      }
+    }
+
+    const fb = els['math-feedback'];
+    fb.className = 'math-feedback ' + (o.isCorrect ? 'fb-correct' : 'fb-wrong');
+    els['math-result-title'].textContent = outcomeSummary;
+    els['math-explanation'].textContent = tr(`📘 Explicación: ${question.explanation}`, `📘 Explanation: ${question.explanation}`);
   }
 
   function renderMathNextButton() {
@@ -1131,22 +1230,9 @@
       answered: false
     };
 
-    renderMathModalChrome();
-    els['math-question-title'].textContent = question.title;
-    els['math-prompt'].innerHTML = question.promptHTML;
-
-    const letters = ['A', 'B', 'C', 'D'];
-    const maxOptLen = Math.max(...question.options.map(o => String(o.text || '').length));
-    els['math-options'].classList.toggle('opts-stack-mobile', maxOptLen >= 13);
     els['math-options'].innerHTML = '';
-    question.options.forEach((opt, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'math-opt-btn' + (maxOptLen >= 12 ? ' opt-compact' : '');
-      btn.innerHTML = `<span class="opt-key">${letters[idx]}</span><span class="opt-val">${opt.html}</span>`;
-      btn.addEventListener('click', () => handleMathAnswer(idx, false));
-      els['math-options'].appendChild(btn);
-    });
+    renderMathModalChrome();
+    renderMathQuestionContent();
 
     els['math-feedback'].classList.add('hidden');
     els['math-modal'].classList.remove('hidden');
@@ -1161,7 +1247,8 @@
 
     const isSolo = state.numPlayers === 1;
     const p = state.players[state.activeIdx];
-    const { question, reason, contextData } = challenge;
+    const { reason, contextData } = challenge;
+    const question = getActiveChallengeQuestion(challenge);
     const isCorrect = !isTimeout && chosenIdx === question.correctIndex;
 
     p.mathTotal++;
@@ -1176,7 +1263,18 @@
       }
     });
 
-    let outcomeSummary = '';
+    const outcome = {
+      isCorrect,
+      isTimeout,
+      reason,
+      isSolo,
+      gain: 0,
+      lostCoins: 0,
+      livesAfter: p.lives,
+      nextWorld: p.worldIndex,
+      totalWorlds: state.totalWorlds,
+      finishedAll: false
+    };
 
     if (isCorrect) {
       MarioAudio.correct();
@@ -1190,17 +1288,15 @@
         p.score += gain;
         p.coins += 5;
         p.poweredTimer = 540;
+        outcome.gain = gain;
         spawnSparkles(p.x + PLAYER_W / 2, p.y, '#ffd700', 22);
-        outcomeSummary = tr(
-          `🌟 ¡CORRECTO! +${gain} pts, +5 🪙 y Super Poder. ¡Sigues jugando!`,
-          `🌟 CORRECT! +${gain} pts, +5 🪙 & Super Power. Keep playing!`
-        );
       } else if (reason === 'castle') {
         MarioAudio.castleWin();
         const gain = 500 + (p.worldIndex - 1) * 25 + streakBonus;
         p.score += gain;
         p.coins += 5;
         p.level.flagUnlocked = true;
+        outcome.gain = gain;
         spawnSparkles(p.level.goalX, p.level.groundY - 140, '#ffd700', 32);
 
         if (p.worldIndex < state.totalWorlds) {
@@ -1211,16 +1307,11 @@
           p.y = p.level.groundY - PLAYER_H;
           p.checkpointX = 80;
           p.cameraX = 0;
-          outcomeSummary = tr(
-            `🏰 ¡CASTILLO CONQUISTADO! +${gain} pts${isSolo ? ' y +1 ❤️' : ''} · ¡Avanzas al Mundo ${p.worldIndex}/${state.totalWorlds}!`,
-            `🏰 CASTLE CONQUERED! +${gain} pts${isSolo ? ' & +1 ❤️' : ''} · Advancing to World ${p.worldIndex}/${state.totalWorlds}!`
-          );
+          outcome.nextWorld = p.worldIndex;
+          outcome.livesAfter = p.lives;
         } else {
           p.finishedAll = true;
-          outcomeSummary = tr(
-            `🏆 ¡META FINAL CONQUISTADA! +${gain} pts.`,
-            `🏆 FINAL GOAL CONQUERED! +${gain} pts.`
-          );
+          outcome.finishedAll = true;
         }
       }
     } else {
@@ -1234,43 +1325,19 @@
         contextData.block.used = false;
       }
 
-      const lostCoins = respawnDeadPlayer(p);
-      const causeText = isTimeout
-        ? tr(`⏰ ¡TIEMPO AGOTADO (${challenge.timeLimit} s)!`, `⏰ TIME'S UP (${challenge.timeLimit} s)!`)
-        : tr('💀 ¡FALLASTE LA OPERACIÓN!', '💀 WRONG ANSWER!');
-
-      if (isSolo) {
-        const lifeTail = p.lives > 0
-          ? tr(
-              `Pierdes 1 vida (te ${p.lives === 1 ? 'queda 1 ❤️' : `quedan ${p.lives} ❤️`}).`,
-              `You lose 1 life (${p.lives === 1 ? '1 ❤️ left' : `${p.lives} ❤️ left`}).`
-            )
-          : tr('¡Te has quedado sin vidas 💔!', 'Out of lives 💔!');
-        outcomeSummary = tr(
-          `${causeText} Era ${question.correctText}. Has muerto${lostCoins > 0 ? ` (-${lostCoins} 🪙)` : ''}. ${lifeTail}`,
-          `${causeText} Answer was ${question.correctText}. You died${lostCoins > 0 ? ` (-${lostCoins} 🪙)` : ''}. ${lifeTail}`
-        );
-      } else {
-        outcomeSummary = tr(
-          `${causeText} Era ${question.correctText}. Has muerto${lostCoins > 0 ? ` (-${lostCoins} 🪙)` : ''} y pierdes el turno.`,
-          `${causeText} Answer was ${question.correctText}. You died${lostCoins > 0 ? ` (-${lostCoins} 🪙)` : ''} and lose your turn.`
-        );
-      }
+      outcome.lostCoins = respawnDeadPlayer(p);
+      outcome.livesAfter = p.lives;
     }
 
     const keepPlaying = isCorrect && !p.finishedAll;
     challenge.keepPlaying = keepPlaying;
     challenge.isCorrect = isCorrect;
+    challenge.outcome = outcome;
 
     updateHUD();
-
-    const fb = els['math-feedback'];
-    fb.className = 'math-feedback ' + (isCorrect ? 'fb-correct' : 'fb-wrong');
-    els['math-result-title'].textContent = outcomeSummary;
-    els['math-explanation'].textContent = tr(`📘 Explicación: ${question.explanation}`, `📘 Explanation: ${question.explanation}`);
-
+    renderMathFeedbackContent();
     renderMathNextButton();
-    fb.classList.remove('hidden');
+    els['math-feedback'].classList.remove('hidden');
   }
 
   function advanceAfterMathModal() {
@@ -1812,6 +1879,11 @@
       }
     });
 
+    if (els['btn-back-hub']) {
+      els['btn-back-hub'].textContent = tr('← Todos los juegos', '← All Games');
+      els['btn-back-hub'].setAttribute('aria-label', tr('Volver al catálogo de pgarevalo-games', 'Back to pgarevalo-games hub'));
+    }
+
     if (els['btn-lang-es'] && els['btn-lang-en']) {
       els['btn-lang-es'].addEventListener('click', () => {
         if (typeof MarioI18n !== 'undefined') MarioI18n.setLang('es');
@@ -1828,6 +1900,11 @@
     const lang = isEn() ? 'en' : 'es';
     document.documentElement.lang = lang;
     document.title = tr('Super Mario Mates · 1º Primaria a 4º ESO', 'Super Mario Mates · Grades 1 to 10');
+
+    if (els['btn-back-hub']) {
+      els['btn-back-hub'].textContent = tr('← Todos los juegos', '← All Games');
+      els['btn-back-hub'].setAttribute('aria-label', tr('Volver al catálogo de pgarevalo-games', 'Back to pgarevalo-games hub'));
+    }
 
     if (els['btn-lang-es'] && els['btn-lang-en']) {
       els['btn-lang-es'].classList.toggle('active', lang === 'es');
@@ -1928,7 +2005,11 @@
         renderTurnOverlayText('');
       } else if (state.phase === 'math' && state.currentChallenge) {
         renderMathModalChrome();
-        renderMathNextButton();
+        renderMathQuestionContent();
+        if (state.currentChallenge.answered) {
+          renderMathFeedbackContent();
+          renderMathNextButton();
+        }
       } else if (state.phase === 'victory') {
         showVictoryScreen(false);
       }

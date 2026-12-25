@@ -39,8 +39,35 @@ body {
   width: 100%;
   max-width: 1040px;
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 10px;
+}
+
+.hub-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: var(--card-bg);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 900;
+  border: 3px solid #2b1d0e;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.hub-back-link:hover {
+  background: #fff4c2;
+  transform: translateY(-1px);
+}
+
+.hub-back-link:active {
+  transform: translateY(1px);
 }
 
 .lang-switcher {
@@ -1612,6 +1639,12 @@ input {
 
   .app-topbar {
     margin-bottom: 4px;
+  }
+
+  .hub-back-link {
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border-width: 2px;
   }
 
   .lang-switcher {

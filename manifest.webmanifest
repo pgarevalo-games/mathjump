@@ -1,0 +1,24 @@
+{
+  "name": "Super Mario Mates",
+  "short_name": "Mario Mates",
+  "description": "Juego web educativo para practicar matemáticas de 1º de Primaria a 4º de ESO.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#5c94fc",
+  "theme_color": "#5c94fc",
+  "icons": [
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/supermariomates-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
