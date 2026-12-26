@@ -63,6 +63,9 @@
   function cacheElements() {
     const ids = [
       'btn-back-hub', 'btn-lang-es', 'btn-lang-en',
+      'install-app-wrap', 'btn-install-app',
+      'install-ios-modal', 'install-ios-banner', 'install-ios-title', 'install-ios-sub',
+      'install-ios-step1', 'install-ios-step2', 'btn-install-ios-close',
       'setup-screen', 'game-screen', 'victory-screen',
       'mode-selector', 'btn-mode-1p', 'btn-mode-2p', 'players-grid', 'p1-setup-box', 'setup-hero-sub',
       'p0-heading', 'p1-heading',
@@ -1781,6 +1784,12 @@
   // =========================================================================
   function bindInputs() {
     window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && els['install-ios-modal'] && !els['install-ios-modal'].classList.contains('hidden')) {
+        e.preventDefault();
+        closeInstallIosModal();
+        return;
+      }
+
       if (state.phase === 'turnReady') {
         if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight' || e.code === 'ArrowUp') {
           e.preventDefault();
@@ -1942,6 +1951,138 @@
         applyLanguage(true);
       });
     }
+
+    if (els['btn-install-app']) {
+      els['btn-install-app'].addEventListener('click', () => {
+        handleInstallAppClick();
+      });
+    }
+
+    if (els['btn-install-ios-close']) {
+      els['btn-install-ios-close'].addEventListener('click', () => {
+        closeInstallIosModal();
+      });
+    }
+
+    if (els['install-ios-modal']) {
+      els['install-ios-modal'].addEventListener('click', e => {
+        if (e.target === els['install-ios-modal']) {
+          closeInstallIosModal();
+        }
+      });
+    }
+  }
+
+  // =========================================================================
+  // INSTALACIÓN MÓVIL / PWA (ACCESO DIRECTO COMO APP)
+  // =========================================================================
+  let deferredInstallPrompt = null;
+
+  function isStandaloneMode() {
+    const mqStandalone =
+      typeof window.matchMedia === 'function' &&
+      (window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches);
+    const iosStandalone = typeof window.navigator !== 'undefined' && window.navigator.standalone === true;
+    return Boolean(mqStandalone || iosStandalone);
+  }
+
+  function isIosMobileBrowser() {
+    if (typeof window.navigator === 'undefined') return false;
+    const ua = String(window.navigator.userAgent || '');
+    const isIosUa = /iphone|ipad|ipod/i.test(ua);
+    const isIpadOs = window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1;
+    return isIosUa || isIpadOs;
+  }
+
+  function updateInstallButtonVisibility() {
+    if (!els['install-app-wrap']) return;
+    if (isStandaloneMode()) {
+      els['install-app-wrap'].classList.add('hidden');
+      return;
+    }
+    const canInstall = Boolean(deferredInstallPrompt) || isIosMobileBrowser();
+    els['install-app-wrap'].classList.toggle('hidden', !canInstall);
+  }
+
+  function openInstallIosModal() {
+    if (!els['install-ios-modal']) return;
+    els['install-ios-modal'].classList.remove('hidden');
+  }
+
+  function closeInstallIosModal() {
+    if (!els['install-ios-modal']) return;
+    els['install-ios-modal'].classList.add('hidden');
+  }
+
+  async function handleInstallAppClick() {
+    if (deferredInstallPrompt) {
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        trackEvent('pwa_install', {
+          platform: 'native_prompt',
+          outcome: choice && choice.outcome ? choice.outcome : 'unknown'
+        });
+      } catch (_) {
+        // Ignorar si el usuario cancela o el prompt ya no está disponible
+      }
+      updateInstallButtonVisibility();
+      return;
+    }
+
+    if (isIosMobileBrowser()) {
+      trackEvent('pwa_install', {
+        platform: 'ios_guide',
+        outcome: 'guide_opened'
+      });
+      openInstallIosModal();
+    }
+  }
+
+  function initPwaSupport() {
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButtonVisibility();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      closeInstallIosModal();
+      updateInstallButtonVisibility();
+      trackEvent('pwa_install', {
+        platform: 'native_prompt',
+        outcome: 'installed'
+      });
+    });
+
+    if (typeof window.matchMedia === 'function') {
+      const standaloneMq = window.matchMedia('(display-mode: standalone)');
+      if (standaloneMq && typeof standaloneMq.addEventListener === 'function') {
+        standaloneMq.addEventListener('change', updateInstallButtonVisibility);
+      }
+    }
+
+    updateInstallButtonVisibility();
+
+    const isSecureHost =
+      window.location &&
+      (window.location.protocol === 'https:' ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1');
+    if (isSecureHost && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      const registerSw = () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      };
+      if (document.readyState === 'complete') {
+        registerSw();
+      } else {
+        window.addEventListener('load', registerSw, { once: true });
+      }
+    }
   }
 
   function applyLanguage(fromUserToggle = false) {
@@ -1955,6 +2096,38 @@
     if (els['btn-back-hub']) {
       els['btn-back-hub'].textContent = tr('← Todos los juegos', '← All Games');
       els['btn-back-hub'].setAttribute('aria-label', tr('Volver al catálogo de pgarevalo-games', 'Back to pgarevalo-games hub'));
+    }
+
+    if (els['btn-install-app']) {
+      els['btn-install-app'].textContent = tr('📲 Instalar como app', '📲 Install as App');
+      els['btn-install-app'].setAttribute('aria-label', tr('Crear acceso directo en la pantalla de inicio', 'Add shortcut to home screen'));
+    }
+    if (els['install-ios-banner']) {
+      els['install-ios-banner'].textContent = tr('📲 INSTALAR MATH JUMP', '📲 INSTALL MATH JUMP');
+    }
+    if (els['install-ios-title']) {
+      els['install-ios-title'].textContent = tr('Añade Math Jump a tu pantalla de inicio', 'Add Math Jump to your home screen');
+    }
+    if (els['install-ios-sub']) {
+      els['install-ios-sub'].textContent = tr(
+        'Crea un acceso directo para abrir el juego a pantalla completa como una app:',
+        'Create a shortcut to open the game full-screen like an app:'
+      );
+    }
+    if (els['install-ios-step1']) {
+      els['install-ios-step1'].textContent = tr(
+        'Pulsa el botón Compartir (⬆) en la barra del navegador.',
+        'Tap the Share button (⬆) in your browser toolbar.'
+      );
+    }
+    if (els['install-ios-step2']) {
+      els['install-ios-step2'].textContent = tr(
+        'Elige «Añadir a pantalla de inicio» y pulsa «Añadir».',
+        'Choose "Add to Home Screen" and tap "Add".'
+      );
+    }
+    if (els['btn-install-ios-close']) {
+      els['btn-install-ios-close'].textContent = tr('Entendido', 'Got it');
     }
 
     if (els['btn-lang-es'] && els['btn-lang-en']) {
@@ -2086,6 +2259,7 @@
     }
     applyLanguage(false);
     bindInputs();
+    initPwaSupport();
     requestAnimationFrame(gameLoop);
   });
 })();
