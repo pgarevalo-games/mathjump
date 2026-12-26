@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#5c94fc" />
+  <meta name="application-name" content="Math Jump" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Math Jump" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="description" content="Juego web educativo de plataformas para practicar matemáticas de 1º de Primaria a 4º de ESO." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Math Jump · 1º Primaria a 4º ESO" />
@@ -21,6 +23,7 @@
   <meta name="twitter:image" content="https://games.pgarevalo.com/mathjump/assets/social-preview.png" />
   <title>Math Jump · 1º Primaria a 4º ESO</title>
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="assets/mathjump-icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -51,6 +54,11 @@
       <div id="mode-selector" class="mode-selector" role="group" aria-label="Número de jugadores">
         <button id="btn-mode-1p" type="button" class="mode-btn">👤 1 Jugador</button>
         <button id="btn-mode-2p" type="button" class="mode-btn active">👥 2 Jugadores (Por turnos)</button>
+      </div>
+      <div id="install-app-wrap" class="install-app-wrap hidden">
+        <button id="btn-install-app" type="button" class="install-app-btn" aria-label="Crear acceso directo en la pantalla de inicio">
+          📲 Instalar como app
+        </button>
       </div>
     </header>
 
@@ -244,6 +252,28 @@
           <button id="btn-next-turn" type="button" class="btn-primary">
             🔄 Pasar el turno ▶
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================
+       3B. MODAL DE GUÍA DE INSTALACIÓN PARA iOS / iPadOS
+       ======================================================= -->
+  <div id="install-ios-modal" class="math-modal hidden" role="dialog" aria-modal="true" aria-labelledby="install-ios-title">
+    <div class="math-dialog install-ios-dialog">
+      <div id="install-ios-banner" class="math-event-banner banner-rescue">
+        📲 INSTALAR MATH JUMP
+      </div>
+      <div class="math-body install-ios-body">
+        <h3 id="install-ios-title" class="install-ios-title">Añade Math Jump a tu pantalla de inicio</h3>
+        <p id="install-ios-sub" class="install-ios-sub">Crea un acceso directo para abrir el juego a pantalla completa como una app:</p>
+        <ol class="install-ios-steps">
+          <li id="install-ios-step1">Pulsa el botón Compartir (⬆) en la barra del navegador.</li>
+          <li id="install-ios-step2">Elige «Añadir a pantalla de inicio» y pulsa «Añadir».</li>
+        </ol>
+        <div class="install-ios-actions">
+          <button id="btn-install-ios-close" type="button" class="btn-primary">Entendido</button>
         </div>
       </div>
     </div>
