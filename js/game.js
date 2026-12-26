@@ -1982,7 +1982,8 @@
     const mqStandalone =
       typeof window.matchMedia === 'function' &&
       (window.matchMedia('(display-mode: standalone)').matches ||
-        window.matchMedia('(display-mode: fullscreen)').matches);
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches);
     const iosStandalone = typeof window.navigator !== 'undefined' && window.navigator.standalone === true;
     return Boolean(mqStandalone || iosStandalone);
   }
@@ -1995,6 +1996,11 @@
     return isIosUa || isIpadOs;
   }
 
+  function updateHubBackLinkVisibility() {
+    if (!els['btn-back-hub']) return;
+    els['btn-back-hub'].classList.toggle('hidden', isStandaloneMode());
+  }
+
   function updateInstallButtonVisibility() {
     if (!els['install-app-wrap']) return;
     if (isStandaloneMode()) {
@@ -2003,6 +2009,11 @@
     }
     const canInstall = Boolean(deferredInstallPrompt) || isIosMobileBrowser();
     els['install-app-wrap'].classList.toggle('hidden', !canInstall);
+  }
+
+  function updateStandaloneUI() {
+    updateHubBackLinkVisibility();
+    updateInstallButtonVisibility();
   }
 
   function openInstallIosModal() {
@@ -2052,7 +2063,7 @@
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
       closeInstallIosModal();
-      updateInstallButtonVisibility();
+      updateStandaloneUI();
       trackEvent('pwa_install', {
         platform: 'native_prompt',
         outcome: 'installed'
@@ -2060,13 +2071,15 @@
     });
 
     if (typeof window.matchMedia === 'function') {
-      const standaloneMq = window.matchMedia('(display-mode: standalone)');
-      if (standaloneMq && typeof standaloneMq.addEventListener === 'function') {
-        standaloneMq.addEventListener('change', updateInstallButtonVisibility);
-      }
+      ['(display-mode: standalone)', '(display-mode: fullscreen)', '(display-mode: minimal-ui)'].forEach(query => {
+        const mq = window.matchMedia(query);
+        if (mq && typeof mq.addEventListener === 'function') {
+          mq.addEventListener('change', updateStandaloneUI);
+        }
+      });
     }
 
-    updateInstallButtonVisibility();
+    updateStandaloneUI();
 
     const isSecureHost =
       window.location &&
