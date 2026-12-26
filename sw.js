@@ -1,12 +1,12 @@
 'use strict';
 
-const CACHE_NAME = 'mathjump-v1';
+const CACHE_NAME = 'mathjump-v2';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/styles.css',
+  './css/styles.css?v=2',
   './assets/favicon.png',
   './assets/apple-touch-icon.png',
   './assets/icon-192.png',
@@ -20,7 +20,7 @@ const PRECACHE_ASSETS = [
   './js/math.js',
   './js/sprites.js',
   './js/levels.js',
-  './js/game.js'
+  './js/game.js?v=2'
 ];
 
 self.addEventListener('install', (event) => {

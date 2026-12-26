@@ -17,6 +17,10 @@
   padding: 0;
 }
 
+html {
+  background-color: var(--sky-top);
+}
+
 body {
   font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
   background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 78%, #38b000 78%, #b85418 83%);
@@ -27,7 +31,7 @@ body {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -69,11 +73,18 @@ body {
   transform: translateY(1px);
 }
 
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+  .hub-back-link {
+    display: none !important;
+  }
+}
+
 .lang-switcher {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 4px;
+  margin-left: auto;
   background: var(--card-bg);
   border: 3px solid #2b1d0e;
   border-radius: 999px;
@@ -795,14 +806,14 @@ input {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 16px;
+  padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
   z-index: 50;
 }
 
 .math-dialog {
   width: 100%;
   max-width: 620px;
-  max-height: 94dvh;
+  max-height: min(94dvh, 100%);
   overflow-y: auto;
   background: #fffef9;
   border: 5px solid #2b1d0e;
@@ -1353,8 +1364,8 @@ input {
    ========================================================= */
 @media (max-width: 640px) {
   body {
-    padding: 8px;
-    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+    justify-content: flex-start;
     align-items: flex-start;
   }
 
@@ -1537,6 +1548,7 @@ input {
   .turn-overlay {
     position: fixed;
     z-index: 45;
+    padding: calc(18px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
   }
 
   .turn-box {
@@ -1580,7 +1592,7 @@ input {
 
   /* Modal matemático compacto y legible en móvil */
   .math-modal {
-    padding: 8px;
+    padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
   }
 
   .math-dialog {
@@ -1704,7 +1716,7 @@ input {
 /* Teléfonos en horizontal (landscape): maximizar el lienzo del juego */
 @media (max-height: 520px) and (orientation: landscape) {
   body {
-    padding: 4px 10px;
+    padding: calc(4px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
     justify-content: flex-start;
     align-items: center;
   }
@@ -1749,7 +1761,7 @@ input {
   }
 
   .canvas-stage {
-    max-height: calc(100dvh - 134px);
+    max-height: calc(100dvh - 134px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     display: flex;
     justify-content: center;
     background: #0f172a;
@@ -1759,7 +1771,7 @@ input {
     width: auto;
     max-width: 100%;
     height: 100%;
-    max-height: calc(100dvh - 140px);
+    max-height: calc(100dvh - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
 
   .touch-btn {
